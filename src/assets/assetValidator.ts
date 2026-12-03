@@ -25,7 +25,8 @@ class AssetValidator {
     try {
       // Use fetch HEAD request to verify file existence without downloading full file payload
       const response = await fetch(path, { method: 'HEAD' });
-      const exists = response.ok && response.status !== 404;
+      const contentType = response.headers.get('content-type') || '';
+      const exists = response.ok && response.status !== 404 && !contentType.includes('text/html');
       this.cache.set(path, exists);
       return exists;
     } catch {

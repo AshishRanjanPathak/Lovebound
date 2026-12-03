@@ -3,7 +3,7 @@ import { useUIStore } from '../../stores/useUIStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { MissingAssetPlaceholder } from '../common/MissingAssetPlaceholder';
 import { audioService } from '../../services/audioService';
-import { FastForward, ChevronRight } from 'lucide-react';
+import { FastForward } from 'lucide-react';
 
 export const DialogueOverlay: React.FC = () => {
   const { activeDialogue, activeDialogueIndex, nextDialogue, setDialogue } = useUIStore();
@@ -48,7 +48,6 @@ export const DialogueOverlay: React.FC = () => {
       charIndex++;
       setDisplayedText(fullText.slice(0, charIndex));
 
-      // Optional sound blip on characters
       if (charIndex % 3 === 0) {
         audioService.playSound('button-hover');
       }
@@ -62,11 +61,9 @@ export const DialogueOverlay: React.FC = () => {
     return () => clearInterval(timer);
   }, [currentNode, settings.gameplay.dialogueSpeed]);
 
-  if (!activeDialogue || !currentNode) return null;
-
   const handleAdvance = () => {
+    if (!currentNode) return;
     if (isTyping) {
-      // Complete current line
       setDisplayedText(currentNode.text);
       setIsTyping(false);
       audioService.playSound('button-hover');
@@ -76,6 +73,20 @@ export const DialogueOverlay: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    if (!activeDialogue) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        handleAdvance();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeDialogue, isTyping, currentNode]);
+
+  if (!activeDialogue || !currentNode) return null;
+
   const handleSkip = () => {
     audioService.playSound('menu-close');
     setDialogue(null);
@@ -84,47 +95,51 @@ export const DialogueOverlay: React.FC = () => {
   const getSpeakerColor = () => {
     switch (currentNode.speaker) {
       case 'heroine':
-        return 'text-love-pink border-love-pink/50';
+        return 'text-love-pink';
       case 'princess':
-        return 'text-love-gold border-love-gold/50';
+        return 'text-love-gold';
       case 'hata':
-        return 'text-emerald-400 border-emerald-500/50';
+        return 'text-emerald-400';
       case 'bunny':
-        return 'text-fuchsia-400 border-fuchsia-500/50';
+        return 'text-fuchsia-400';
       case 'rishi':
-        return 'text-amber-400 border-amber-500/50';
+        return 'text-amber-400';
       default:
-        return 'text-love-cream border-white/40';
+        return 'text-love-cream';
     }
   };
+
+  const textSizeClass = {
+    small: 'text-sm sm:text-base',
+    medium: 'text-base sm:text-lg',
+    large: 'text-lg sm:text-xl',
+  }[settings.accessibility.textSize];
 
   return (
     <div
       onClick={handleAdvance}
-      className="fixed inset-0 z-50 flex flex-col justify-end p-4 sm:p-8 bg-love-midnight/60 backdrop-blur-sm select-none cursor-pointer"
+      className="fixed inset-0 z-50 flex flex-col justify-end p-4 sm:p-8 bg-love-midnight/65 select-none cursor-pointer"
     >
-      {/* Skip Button Top Right */}
       <button
         onClick={(e) => {
           e.stopPropagation();
           handleSkip();
         }}
-        className="absolute top-6 right-6 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-love-darkPurple/80 border border-love-pink/40 text-xs font-cinzel text-love-softPink hover:text-white hover:border-love-pink transition-all"
+        className="absolute top-6 right-6 z-20 flex items-center gap-1.5 px-3 py-1.5 pixel-box text-[10px] font-pixel-display text-love-gold hover:text-white"
       >
         <FastForward className="w-3.5 h-3.5" />
-        <span>Skip Cutscene</span>
+        <span>SKIP</span>
       </button>
 
-      {/* Main Dialogue Box Container */}
+      {/* Classic 16-Bit RPG Bottom Dialogue Frame */}
       <div
         onClick={(e) => {
           e.stopPropagation();
           handleAdvance();
         }}
-        className="relative w-full max-w-4xl mx-auto flex flex-col sm:flex-row items-center sm:items-end gap-4 p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-love-darkPurple/95 via-love-midnight/95 to-love-darkPurple/95 border-2 border-love-pink/50 shadow-2xl shadow-love-midnight"
+        className="relative w-full max-w-4xl mx-auto flex flex-col sm:flex-row items-center sm:items-start gap-4 p-4 sm:p-5 pixel-box-pink"
       >
-        {/* Character Portrait Frame */}
-        <div className="relative w-28 h-28 sm:w-36 sm:h-36 shrink-0 rounded-xl overflow-hidden border-2 border-love-pink/60 bg-love-midnight shadow-card-soft">
+        <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 border-2 border-love-cream bg-love-midnight">
           <MissingAssetPlaceholder
             assetId={currentNode.portraitAssetId}
             type="portrait"
@@ -132,31 +147,26 @@ export const DialogueOverlay: React.FC = () => {
           />
         </div>
 
-        {/* Text Area */}
         <div className="flex-1 w-full space-y-2">
-          {/* Speaker Name Tag */}
-          <div className="flex items-center gap-2">
-            <span className={`font-cinzel text-base sm:text-lg font-bold tracking-wider ${getSpeakerColor()}`}>
-              {currentNode.speakerName}
+          <div className="flex flex-wrap items-center gap-2 border-b-2 border-love-secondaryPurple/60 pb-1.5">
+            <span className={`font-pixel-display text-xs sm:text-sm ${getSpeakerColor()}`}>
+              {currentNode.speakerName.toUpperCase()}
             </span>
             {currentNode.speakerTitle && (
-              <span className="font-cinzel text-xs text-love-cream/60">
-                &bull; {currentNode.speakerTitle}
+              <span className="font-pixel-ui text-[10px] text-love-cream/70">
+                [{currentNode.speakerTitle}]
               </span>
             )}
           </div>
 
-          {/* Typewriter Dialogue Text */}
-          <p className="text-sm sm:text-base text-love-cream font-sans min-h-[56px] leading-relaxed">
+          <p className={`${textSizeClass} text-love-cream font-pixel-body min-h-[60px] leading-snug tracking-wide`}>
             {displayedText}
-            {isTyping && <span className="inline-block w-1.5 h-4 ml-1 bg-love-pink animate-pulse" />}
+            {isTyping && <span className="inline-block w-2 h-4 ml-1 bg-love-pink animate-pulse" />}
           </p>
 
-          {/* Advance Prompt */}
           <div className="flex justify-end pt-1">
-            <span className="flex items-center gap-1 font-cinzel text-[11px] text-love-softPink/80 animate-pulse">
-              <span>Press Space or Click to continue</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+            <span className="font-pixel-display text-[9px] text-love-gold animate-pulse-glow">
+              SPACE / CLICK &#9660;
             </span>
           </div>
         </div>

@@ -13,10 +13,10 @@ interface MissionCompleteModalProps {
 
 export const MissionCompleteModal: React.FC<MissionCompleteModalProps> = ({
   isOpen,
-  bossName = 'HATA the Deceiver',
-  rewards = ['150 Star Shards', 'Ancient Love Talisman', 'Access to Enchanted District'],
+  bossName = 'HATA (MIRAGE PROTOTYPE)',
+  rewards = ['25 Star Shards', '250 Gold Coins', 'Gremlin Woods Clearing Cleared'],
 }) => {
-  const { currentTerritoryName, saveCurrentProgress } = useGameStore();
+  const { currentTerritoryName, saveCurrentProgress, setPaused } = useGameStore();
   const { closeOverlay } = useUIStore();
 
   if (!isOpen) return null;
@@ -24,44 +24,37 @@ export const MissionCompleteModal: React.FC<MissionCompleteModalProps> = ({
   const handleContinue = async () => {
     audioService.playSound('button-click');
     await saveCurrentProgress();
+    setPaused(false);
+    audioService.playMusic('gremlin-woods');
     closeOverlay();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-love-midnight/85 backdrop-blur-md select-none animate-in zoom-in-95 duration-500">
-      <div className="relative w-full max-w-lg bg-gradient-to-b from-love-darkPurple via-love-midnight to-love-darkPurple border-2 border-love-gold rounded-2xl p-6 sm:p-8 text-center space-y-6 shadow-gold-glow overflow-hidden">
-        {/* Floating Celebratory Particles */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-4 left-6 w-3 h-3 rounded-full bg-love-gold animate-ping opacity-80" />
-          <div className="absolute bottom-6 right-8 w-2 h-2 rounded-full bg-love-pink animate-ping opacity-80" />
-          <div className="absolute top-1/2 left-1/4 w-2 h-2 rounded-full bg-love-violet animate-pulse-glow" />
-        </div>
-
-        {/* Victory Trophy */}
-        <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-love-gold to-amber-700 flex items-center justify-center shadow-gold-glow">
-          <Trophy className="w-8 h-8 text-love-midnight" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-love-midnight/90 select-none">
+      <div className="relative w-full max-w-lg pixel-box-gold p-6 sm:p-8 text-center space-y-5">
+        <div className="w-14 h-14 mx-auto bg-love-gold border-2 border-love-cream flex items-center justify-center shadow-[4px_4px_0_#101323]">
+          <Trophy className="w-7 h-7 text-love-midnight" />
         </div>
 
         <div>
-          <h2 className="font-cinzel text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-love-gold via-white to-love-gold tracking-widest">
-            REALM LIBERATED
+          <h2 className="font-pixel-display text-xl sm:text-2xl text-love-gold drop-shadow-[3px_3px_0_#101323]">
+            STAGE CLEAR!
           </h2>
-          <p className="font-cinzel text-xs text-love-softPink uppercase tracking-[0.2em] mt-1">
-            {currentTerritoryName} &bull; Vows Upheld
+          <p className="font-pixel-ui text-xs text-love-softPink uppercase tracking-widest mt-1.5">
+            {currentTerritoryName.toUpperCase()} &bull; 16-BIT PROTOTYPE
           </p>
         </div>
 
-        <div className="p-3 rounded-lg bg-love-midnight/70 border border-love-secondaryPurple/40 text-xs text-love-cream">
-          Vanquished Nemesis: <strong className="text-love-gold">{bossName}</strong>
+        <div className="p-2.5 bg-love-midnight border-2 border-love-secondaryPurple text-xs text-love-cream">
+          DEFEATED: <strong className="text-love-gold">{bossName}</strong>
         </div>
 
-        {/* Rewards Unlocked */}
-        <div className="space-y-2 text-left p-4 rounded-xl bg-love-darkPurple/60 border border-love-pink/30">
-          <span className="font-cinzel text-xs font-bold text-love-gold uppercase flex items-center gap-1.5">
-            <Award className="w-3.5 h-3.5" />
-            <span>Spoils &amp; Unlocks</span>
+        <div className="space-y-2 text-left p-4 pixel-box">
+          <span className="font-pixel-display text-[10px] text-love-gold uppercase flex items-center gap-1.5">
+            <Award className="w-4 h-4" />
+            <span>SPOILS EARNED</span>
           </span>
-          <div className="space-y-1.5 text-xs text-love-cream">
+          <div className="space-y-1.5 text-xs text-love-cream mt-2">
             {rewards.map((r, idx) => (
               <div key={idx} className="flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-love-pink shrink-0" />
@@ -73,12 +66,12 @@ export const MissionCompleteModal: React.FC<MissionCompleteModalProps> = ({
 
         <FantasyButton
           variant="gold"
-          size="lg"
+          size="md"
           fullWidth
           icon={<Sparkles className="w-4 h-4" />}
           onClick={handleContinue}
         >
-          Continue Journey
+          CONTINUE EXPLORING
         </FantasyButton>
       </div>
     </div>

@@ -19,8 +19,8 @@ LOVEBOUND is an anime-inspired 2D side-scrolling fantasy action-adventure game b
 
 ## 🛠 Tech Stack
 
-* **Game Engine**: [Phaser 3](https://phaser.io/) (1920 × 1080 logical 16:9 canvas with Arcade Physics & Parallax background).
-* **UI & Overlays**: React 18, TypeScript, Tailwind CSS, Lucide Icons.
+* **Game Engine**: [Phaser 3](https://phaser.io/) (480 × 270 16-bit pixel-art 16:9 canvas with `pixelArt: true`, 1920×270 scrolling stage, Arcade Physics & Multi-layer Parallax).
+* **UI & Overlays**: React 18, TypeScript, Tailwind CSS (SNES/GBA-style pixel windows, CRT scanline filter, Lucide Icons).
 * **Bridge**: Strongly typed event bus (`GameEventBus`) for decoupled React <-> Phaser communication.
 * **State Management**: Zustand (`useGameStore`, `useSettingsStore`, `useUIStore`).
 * **Persistence**:

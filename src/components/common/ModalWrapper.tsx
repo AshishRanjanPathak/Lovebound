@@ -34,8 +34,8 @@ export const ModalWrapper: React.FC<ModalWrapperProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-love-midnight/85 backdrop-blur-md animate-in fade-in duration-200">
-      {/* Background dismissal */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-love-midnight/85">
+      {/* Backdrop */}
       <div
         className="absolute inset-0"
         onClick={() => {
@@ -46,25 +46,19 @@ export const ModalWrapper: React.FC<ModalWrapperProps> = ({
         }}
       />
 
-      {/* Modal Dialog Container */}
+      {/* 16-Bit RPG Window Box */}
       <div
-        className={`relative z-10 w-full ${maxWidth} max-h-[92vh] flex flex-col bg-gradient-to-b from-love-darkPurple via-love-midnight to-love-darkPurple border border-love-pink/40 rounded-xl shadow-2xl shadow-love-midnight/90 overflow-hidden`}
+        className={`relative z-10 w-full ${maxWidth} max-h-[92vh] flex flex-col pixel-box-pink overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Ornate Gold Border Corners */}
-        <div className="absolute top-2 left-2 w-3 h-3 border-t-2 border-l-2 border-love-gold pointer-events-none" />
-        <div className="absolute top-2 right-2 w-3 h-3 border-t-2 border-r-2 border-love-gold pointer-events-none" />
-        <div className="absolute bottom-2 left-2 w-3 h-3 border-b-2 border-l-2 border-love-gold pointer-events-none" />
-        <div className="absolute bottom-2 right-2 w-3 h-3 border-b-2 border-r-2 border-love-gold pointer-events-none" />
-
-        {/* Modal Header */}
-        <div className="relative px-6 py-5 border-b border-love-secondaryPurple/50 flex items-center justify-between bg-love-darkPurple/40">
+        {/* Pixel Header Bar */}
+        <div className="px-5 py-4 border-b-2 border-love-secondaryPurple flex items-center justify-between bg-love-darkPurple">
           <div>
-            <h2 className="font-cinzel text-xl sm:text-2xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-love-cream via-love-softPink to-love-pink drop-shadow">
+            <h2 className="font-pixel-display text-sm sm:text-base tracking-wider text-love-cream drop-shadow-[2px_2px_0_#5125A8]">
               {title}
             </h2>
             {subtitle && (
-              <p className="font-cinzel text-xs tracking-widest text-love-gold/90 mt-0.5 uppercase">
+              <p className="font-pixel-ui text-[10px] tracking-widest text-love-gold mt-1 uppercase">
                 {subtitle}
               </p>
             )}
@@ -75,15 +69,15 @@ export const ModalWrapper: React.FC<ModalWrapperProps> = ({
               audioService.playSound('menu-close');
               onClose();
             }}
-            className="p-1.5 rounded-lg text-love-softPink hover:text-white hover:bg-love-secondaryPurple/50 transition-colors border border-transparent hover:border-love-pink/40"
+            className="p-1.5 bg-love-midnight border-2 border-love-cream/70 text-love-cream hover:bg-love-pink hover:text-love-midnight hover:border-love-pink transition-colors"
             title="Close (ESC)"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Scrollable Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto max-h-[calc(92vh-100px)] custom-scrollbar">
+        {/* Content */}
+        <div className="p-4 sm:p-6 overflow-y-auto max-h-[calc(92vh-88px)] custom-scrollbar font-pixel-ui">
           {children}
         </div>
       </div>

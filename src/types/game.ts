@@ -50,6 +50,15 @@ export interface CompanionState {
   y: number;
 }
 
+export interface BossStatus {
+  id: string;
+  name: string;
+  title: string;
+  hp: number;
+  maxHp: number;
+  active: boolean;
+}
+
 export type GameView = 
   | 'splash'
   | 'main-menu'

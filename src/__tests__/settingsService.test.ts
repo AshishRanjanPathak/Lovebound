@@ -32,9 +32,10 @@ describe('SettingsService', () => {
     expect(settings.controls.keyBindings.jump).toBe('KeyW');
   });
 
-  it('updates display brightness', () => {
-    settingsService.updatePartial('display', { brightness: 120 });
+  it('updates display brightness and CRT scanlines', () => {
+    settingsService.updatePartial('display', { brightness: 120, scanlinesEnabled: false });
     const settings = settingsService.getSettings();
     expect(settings.display.brightness).toBe(120);
+    expect(settings.display.scanlinesEnabled).toBe(false);
   });
 });

@@ -29,85 +29,71 @@ export const AssetReportModal: React.FC<AssetReportModalProps> = ({ isOpen, onCl
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
-      title="Asset Pipeline &amp; Integrity Report"
-      subtitle="Audit of Local Assets, Fallbacks, and Manifest Status"
+      title="ASSET ROM MANIFEST"
+      subtitle="Local public/assets Integrity &amp; 16-Bit Fallbacks"
       maxWidth="max-w-4xl"
     >
-      <div className="space-y-6">
-        {/* Status Metrics Cards */}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-xl bg-love-midnight/60 border border-love-secondaryPurple/40 text-center">
-            <span className="font-cinzel text-xs text-love-cream/70">Total Manifest Assets</span>
-            <p className="font-cinzel text-2xl font-black text-love-cream mt-1">{report.totalAssets}</p>
+      <div className="space-y-5">
+        <div className="grid grid-cols-3 gap-3 text-center">
+          <div className="p-3 pixel-box">
+            <span className="font-pixel-display text-[9px] text-love-cream/70">TOTAL</span>
+            <p className="font-pixel-display text-xl text-love-cream mt-1">{report.totalAssets}</p>
           </div>
-
-          <div className="p-3.5 rounded-xl bg-green-950/40 border border-green-500/40 text-center">
-            <span className="font-cinzel text-xs text-green-300">Physically Loaded</span>
-            <p className="font-cinzel text-2xl font-black text-green-400 mt-1">{report.loadedAssets}</p>
+          <div className="p-3 bg-green-950 border-2 border-green-400">
+            <span className="font-pixel-display text-[9px] text-green-300">LOADED</span>
+            <p className="font-pixel-display text-xl text-green-400 mt-1">{report.loadedAssets}</p>
           </div>
-
-          <div className="p-3.5 rounded-xl bg-purple-950/40 border border-love-pink/40 text-center">
-            <span className="font-cinzel text-xs text-love-softPink">Themed Anime Fallbacks</span>
-            <p className="font-cinzel text-2xl font-black text-love-pink mt-1">{report.missingAssets}</p>
+          <div className="p-3 pixel-box-pink">
+            <span className="font-pixel-display text-[9px] text-love-softPink">16-BIT FALLBACK</span>
+            <p className="font-pixel-display text-xl text-love-pink mt-1">{report.missingAssets}</p>
           </div>
         </div>
 
-        {/* Notice */}
-        <div className="p-4 rounded-xl bg-love-darkPurple/60 border border-love-pink/30 flex items-start gap-3">
+        <div className="p-3.5 pixel-box-gold flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-love-gold shrink-0 mt-0.5" />
-          <div className="text-xs space-y-1 text-love-cream/90">
-            <p className="font-bold font-cinzel text-love-gold">Graceful Fallback Policy Active</p>
+          <div className="text-xs space-y-1 text-love-cream">
+            <p className="font-pixel-display text-[10px] text-love-gold">LOCAL ASSET POLICY ACTIVE</p>
             <p>
-              Per architecture guidelines, all missing image assets are replaced with stylized vector anime silhouettes and Web Audio procedural synthesizer tones. No external internet URLs or broken icons are used.
+              Missing image/audio files use indexed 16-bit pixel sprites, crisp SVG pixel portraits, and chiptune Web Audio synthesis without external scraping.
             </p>
           </div>
         </div>
 
-        {/* Missing Assets Table */}
-        <div className="space-y-3">
-          <h4 className="font-cinzel text-xs font-bold uppercase tracking-wider text-love-cream flex items-center gap-2">
+        <div className="space-y-2">
+          <h4 className="font-pixel-display text-[10px] uppercase text-love-cream flex items-center gap-2">
             <FileText className="w-4 h-4 text-love-pink" />
-            <span>Missing Manifest Entries ({report.missingList.length})</span>
+            <span>Missing Entries ({report.missingList.length})</span>
           </h4>
 
-          <div className="max-h-72 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
+          <div className="max-h-64 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
             {report.missingList.map((item) => (
               <div
                 key={item.id}
-                className="p-3 rounded-lg bg-love-midnight/50 border border-love-secondaryPurple/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs"
+                className="p-3 pixel-box flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs"
               >
                 <div className="space-y-1 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-cinzel font-bold text-love-cream">{item.id}</span>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-mono uppercase bg-love-darkPurple border border-love-secondaryPurple/50 text-love-softPink">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-pixel-display text-[10px] text-love-cream">{item.id}</span>
+                    <span className="px-1.5 py-0.5 text-[9px] font-mono uppercase bg-love-midnight border border-love-secondaryPurple text-love-softPink">
                       {item.category}
                     </span>
-                    {item.requiredForMenu && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-love-pink/20 text-love-pink border border-love-pink/30">
-                        Menu Priority
-                      </span>
-                    )}
                   </div>
-                  <p className="font-mono text-[11px] text-love-gold/90 break-all">{item.path}</p>
-                  <p className="text-[11px] text-love-softPink/60">
-                    Fallback: {item.fallbackDescription}
-                  </p>
+                  <p className="font-mono text-[11px] text-love-gold break-all">{item.path}</p>
                 </div>
 
                 <button
                   onClick={() => copyToClipboard(item.path)}
-                  className="px-2.5 py-1.5 rounded bg-love-darkPurple/80 border border-love-pink/40 text-love-softPink hover:text-white flex items-center gap-1.5 shrink-0 transition-colors"
-                  title="Copy relative file path"
+                  className="px-2.5 py-1.5 bg-love-midnight border border-love-pink text-love-softPink hover:text-white flex items-center gap-1.5 shrink-0"
                 >
                   {copiedPath === item.path ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-green-400" />
-                      <span className="text-[10px]">Copied</span>
+                      <span className="text-[10px]">COPIED</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" />
-                      <span className="text-[10px]">Copy Path</span>
+                      <span className="text-[10px]">COPY</span>
                     </>
                   )}
                 </button>

@@ -14,133 +14,130 @@ export const ControlsModal: React.FC<ControlsModalProps> = ({ isOpen, onClose })
   const keys = settings.controls.keyBindings;
 
   const formatKey = (key: string) => {
-    return key.replace('Key', '').replace('Left', '').replace('Right', '');
+    return key.replace('Key', '').replace('Left', '').replace('Right', '').toUpperCase();
   };
 
   return (
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
-      title="Controls &amp; Combat Guide"
-      subtitle="Master the Staff of Love and Dominance Magic"
+      title="COMMAND MANUAL"
+      subtitle="Master the Staff of Love &amp; 16-Bit Combos"
       maxWidth="max-w-4xl"
     >
-      {/* Platform Switcher */}
       <div className="flex items-center justify-center gap-3 mb-6">
         <button
           onClick={() => setPlatform('desktop')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-cinzel text-xs font-bold tracking-widest uppercase transition-all ${
+          className={`flex items-center gap-2 px-4 py-2.5 font-pixel-display text-[10px] uppercase border-2 ${
             platform === 'desktop'
-              ? 'bg-love-pink text-love-midnight shadow-love-glow'
-              : 'bg-love-darkPurple/60 text-love-softPink hover:bg-love-secondaryPurple/50'
+              ? 'bg-love-pink text-love-midnight border-love-cream shadow-[3px_3px_0_#101323]'
+              : 'bg-love-darkPurple text-love-softPink border-love-secondaryPurple hover:border-love-pink'
           }`}
         >
           <Keyboard className="w-4 h-4" />
-          <span>Desktop (Keyboard)</span>
+          <span>Keyboard</span>
         </button>
 
         <button
           onClick={() => setPlatform('mobile')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-cinzel text-xs font-bold tracking-widest uppercase transition-all ${
+          className={`flex items-center gap-2 px-4 py-2.5 font-pixel-display text-[10px] uppercase border-2 ${
             platform === 'mobile'
-              ? 'bg-love-pink text-love-midnight shadow-love-glow'
-              : 'bg-love-darkPurple/60 text-love-softPink hover:bg-love-secondaryPurple/50'
+              ? 'bg-love-pink text-love-midnight border-love-cream shadow-[3px_3px_0_#101323]'
+              : 'bg-love-darkPurple text-love-softPink border-love-secondaryPurple hover:border-love-pink'
           }`}
         >
           <Smartphone className="w-4 h-4" />
-          <span>Mobile (Touch)</span>
+          <span>16-Bit Pad</span>
         </button>
       </div>
 
       {platform === 'desktop' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Movement & Evasion */}
-          <div className="p-4 rounded-xl bg-love-midnight/50 border border-love-secondaryPurple/30 space-y-3">
-            <h3 className="font-cinzel text-xs font-bold uppercase tracking-wider text-love-gold flex items-center gap-2">
+          <div className="p-4 pixel-box space-y-3">
+            <h3 className="font-pixel-display text-[11px] uppercase text-love-gold flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-love-gold" />
-              <span>Movement &amp; Evasion</span>
+              <span>MOVEMENT &amp; DODGE</span>
             </h3>
 
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between py-1 border-b border-white/5">
-                <span className="text-love-cream">Move Left / Right</span>
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-center justify-between py-1 border-b border-love-secondaryPurple/40">
+                <span>Move Left / Right</span>
                 <div className="flex items-center gap-1">
-                  <kbd className="px-2 py-1 rounded bg-love-darkPurple border border-love-pink/40 text-love-cream font-mono font-bold">
+                  <kbd className="px-2 py-1 bg-love-midnight border-2 border-love-pink text-love-cream font-pixel-display text-[10px]">
                     {formatKey(keys.moveLeft)}
                   </kbd>
-                  <kbd className="px-2 py-1 rounded bg-love-darkPurple border border-love-pink/40 text-love-cream font-mono font-bold">
+                  <kbd className="px-2 py-1 bg-love-midnight border-2 border-love-pink text-love-cream font-pixel-display text-[10px]">
                     {formatKey(keys.moveRight)}
                   </kbd>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between py-1 border-b border-white/5">
-                <span className="text-love-cream">Jump &amp; Platforming</span>
-                <kbd className="px-3 py-1 rounded bg-love-darkPurple border border-love-pink/40 text-love-cream font-mono font-bold">
+              <div className="flex items-center justify-between py-1 border-b border-love-secondaryPurple/40">
+                <span>Jump</span>
+                <kbd className="px-2.5 py-1 bg-love-midnight border-2 border-love-pink text-love-cream font-pixel-display text-[10px]">
                   {formatKey(keys.jump)}
                 </kbd>
               </div>
 
-              <div className="flex items-center justify-between py-1 border-b border-white/5">
-                <span className="text-love-cream">Dodge Dash (Invulnerable)</span>
-                <kbd className="px-2.5 py-1 rounded bg-love-darkPurple border border-love-pink/40 text-love-cream font-mono font-bold">
+              <div className="flex items-center justify-between py-1 border-b border-love-secondaryPurple/40">
+                <span>Dodge Dash (I-Frames)</span>
+                <kbd className="px-2.5 py-1 bg-love-midnight border-2 border-love-pink text-love-cream font-pixel-display text-[10px]">
                   {formatKey(keys.dodge)}
                 </kbd>
               </div>
 
               <div className="flex items-center justify-between py-1">
-                <span className="text-love-cream">Pause Chronicles</span>
-                <kbd className="px-2.5 py-1 rounded bg-love-darkPurple border border-love-pink/40 text-love-cream font-mono font-bold">
+                <span>Pause Menu</span>
+                <kbd className="px-2.5 py-1 bg-love-midnight border-2 border-love-pink text-love-cream font-pixel-display text-[10px]">
                   {formatKey(keys.pause)}
                 </kbd>
               </div>
             </div>
           </div>
 
-          {/* Magical Combat & Synergy */}
-          <div className="p-4 rounded-xl bg-love-midnight/50 border border-love-secondaryPurple/30 space-y-3">
-            <h3 className="font-cinzel text-xs font-bold uppercase tracking-wider text-love-pink flex items-center gap-2">
+          <div className="p-4 pixel-box-pink space-y-3">
+            <h3 className="font-pixel-display text-[11px] uppercase text-love-pink flex items-center gap-2">
               <Heart className="w-3.5 h-3.5 text-love-pink" />
-              <span>Combat &amp; Spells</span>
+              <span>MAGIC &amp; SYNERGY</span>
             </h3>
 
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between py-1 border-b border-white/5">
+            <div className="space-y-2.5 text-xs">
+              <div className="flex items-center justify-between py-1 border-b border-love-secondaryPurple/40">
                 <div>
-                  <p className="text-love-cream font-medium">Basic Melee Strike</p>
-                  <p className="text-[10px] text-love-softPink/60">Fast close-quarters staff swing</p>
+                  <p className="text-love-cream">Melee Staff Slash</p>
+                  <p className="text-[10px] text-love-softPink/70">Close crescent strike</p>
                 </div>
-                <kbd className="px-2.5 py-1 rounded bg-love-darkPurple border border-love-pink/40 text-love-cream font-mono font-bold">
+                <kbd className="px-2.5 py-1 bg-love-midnight border-2 border-love-pink text-love-cream font-pixel-display text-[10px]">
                   {formatKey(keys.attackBasic)}
                 </kbd>
               </div>
 
-              <div className="flex items-center justify-between py-1 border-b border-white/5">
+              <div className="flex items-center justify-between py-1 border-b border-love-secondaryPurple/40">
                 <div>
-                  <p className="text-love-cream font-medium">Love Magic Staff Bolt</p>
-                  <p className="text-[10px] text-love-softPink/60">Ranged pink orb that tracks foes</p>
+                  <p className="text-love-cream">Love Magic Bolt</p>
+                  <p className="text-[10px] text-love-softPink/70">Fires pink love orb</p>
                 </div>
-                <kbd className="px-2.5 py-1 rounded bg-love-darkPurple border border-love-pink/40 text-love-cream font-mono font-bold">
+                <kbd className="px-2.5 py-1 bg-love-midnight border-2 border-love-pink text-love-cream font-pixel-display text-[10px]">
                   {formatKey(keys.attackStaff)}
                 </kbd>
               </div>
 
-              <div className="flex items-center justify-between py-1 border-b border-white/5">
+              <div className="flex items-center justify-between py-1 border-b border-love-secondaryPurple/40">
                 <div>
-                  <p className="text-love-cream font-medium">Princess Elinore Blessing</p>
-                  <p className="text-[10px] text-love-softPink/60">Companion protective starlight barrier</p>
+                  <p className="text-love-cream">Princess Blessing</p>
+                  <p className="text-[10px] text-love-softPink/70">4s starlight barrier</p>
                 </div>
-                <kbd className="px-2.5 py-1 rounded bg-love-darkPurple border border-love-gold/60 text-love-gold font-mono font-bold">
+                <kbd className="px-2.5 py-1 bg-love-midnight border-2 border-love-gold text-love-gold font-pixel-display text-[10px]">
                   {formatKey(keys.companionAbility)}
                 </kbd>
               </div>
 
               <div className="flex items-center justify-between py-1">
                 <div>
-                  <p className="text-love-cream font-medium">Dominance Ultimate Surge</p>
-                  <p className="text-[10px] text-love-violet">Transform into Violet Dominance (100% Meter)</p>
+                  <p className="text-love-cream">Dominance Ultimate</p>
+                  <p className="text-[10px] text-love-violet">Enraged Violet Mode (100%)</p>
                 </div>
-                <kbd className="px-2.5 py-1 rounded bg-love-deepViolet/80 border border-love-violet text-love-cream font-mono font-bold shadow-violet-glow">
+                <kbd className="px-2.5 py-1 bg-love-deepViolet border-2 border-love-violet text-love-cream font-pixel-display text-[10px]">
                   {formatKey(keys.dominanceUltimate)}
                 </kbd>
               </div>
@@ -148,68 +145,51 @@ export const ControlsModal: React.FC<ControlsModalProps> = ({ isOpen, onClose })
           </div>
         </div>
       ) : (
-        /* Mobile Touch Controls Layout Guide */
-        <div className="space-y-6">
-          <div className="p-5 rounded-xl bg-gradient-to-r from-love-darkPurple/80 to-love-midnight border border-love-secondaryPurple/40">
-            <h3 className="font-cinzel text-sm font-bold text-love-gold mb-3 flex items-center gap-2">
+        <div className="space-y-5">
+          <div className="p-4 pixel-box-gold">
+            <h3 className="font-pixel-display text-[11px] text-love-gold mb-3 flex items-center gap-2">
               <Smartphone className="w-4 h-4 text-love-gold" />
-              <span>Mobile Touch Ergonomics</span>
+              <span>SNES-STYLE VIRTUAL GAMEPAD</span>
             </h3>
 
-            {/* Visual Touch Layout Representation */}
-            <div className="relative w-full h-48 rounded-lg bg-love-midnight/80 border border-love-pink/20 overflow-hidden flex items-center justify-between px-6">
-              {/* Left Joystick Area */}
-              <div className="flex flex-col items-center justify-center">
-                <div className="w-20 h-20 rounded-full border-2 border-love-softPink/40 bg-love-darkPurple/50 flex items-center justify-center">
-                  <div className="w-8 h-8 rounded-full bg-love-pink/80 shadow-love-glow" />
+            <div className="relative w-full h-44 bg-love-midnight border-2 border-love-secondaryPurple flex items-center justify-between px-6">
+              {/* Retro D-Pad visual */}
+              <div className="flex flex-col items-center">
+                <div className="flex items-center gap-2">
+                  <div className="w-10 h-10 bg-love-darkPurple border-2 border-love-pink flex items-center justify-center font-pixel-display text-xs">
+                    &larr;
+                  </div>
+                  <div className="w-10 h-10 bg-love-darkPurple border-2 border-love-pink flex items-center justify-center font-pixel-display text-xs">
+                    &rarr;
+                  </div>
                 </div>
-                <span className="text-[10px] font-cinzel text-love-softPink/80 mt-2">Analog Joystick</span>
+                <span className="text-[9px] font-pixel-display text-love-softPink mt-2">D-PAD</span>
               </div>
 
-              {/* Center Game Space */}
-              <div className="text-center opacity-40">
-                <p className="font-cinzel text-xs text-love-cream">16:9 Landscape Screen</p>
-                <p className="text-[10px] text-love-softPink">Rotate phone to landscape</p>
+              <div className="text-center hidden sm:block">
+                <p className="font-pixel-display text-[10px] text-love-cream">480x270 16:9</p>
+                <p className="text-[10px] text-love-gold mt-1">LANDSCAPE VIEW</p>
               </div>
 
-              {/* Right Action Clusters */}
+              {/* A/B/X/Y Retro Face Buttons */}
               <div className="flex flex-col items-end gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-full bg-love-deepViolet/80 border border-love-violet flex items-center justify-center text-[10px] font-bold text-white shadow-violet-glow">
+                  <div className="w-8 h-8 bg-love-deepViolet border-2 border-love-violet flex items-center justify-center font-pixel-display text-[10px]">
                     Q
                   </div>
-                  <div className="w-9 h-9 rounded-full bg-love-darkPurple border border-love-gold/60 flex items-center justify-center text-[10px] font-bold text-love-gold">
+                  <div className="w-8 h-8 bg-love-darkPurple border-2 border-love-gold flex items-center justify-center font-pixel-display text-[10px] text-love-gold">
                     E
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-11 h-11 rounded-full bg-love-darkPurple border border-love-pink flex items-center justify-center text-xs font-bold text-love-pink">
-                    Staff
+                  <div className="w-10 h-10 bg-love-darkPurple border-2 border-love-pink flex items-center justify-center font-pixel-display text-[9px] text-love-pink">
+                    ATK
                   </div>
-                  <div className="w-11 h-11 rounded-full bg-love-pink text-love-midnight flex items-center justify-center text-xs font-bold">
-                    Jump
+                  <div className="w-10 h-10 bg-love-pink border-2 border-love-cream text-love-midnight flex items-center justify-center font-pixel-display text-[9px]">
+                    JMP
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
-            <div className="p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
-              <span className="font-cinzel font-bold text-love-cream">Left Thumb</span>
-              <p className="text-[10px] text-love-softPink/70 mt-1">Free-floating responsive movement pad</p>
-            </div>
-            <div className="p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
-              <span className="font-cinzel font-bold text-love-cream">Right Thumb</span>
-              <p className="text-[10px] text-love-softPink/70 mt-1">Multi-touch buttons for attack &amp; spells</p>
-            </div>
-            <div className="p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
-              <span className="font-cinzel font-bold text-love-cream">Top Right</span>
-              <p className="text-[10px] text-love-softPink/70 mt-1">Direct instant pause button</p>
-            </div>
-            <div className="p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
-              <span className="font-cinzel font-bold text-love-cream">Haptic Feedback</span>
-              <p className="text-[10px] text-love-softPink/70 mt-1">Vibration on staff cast &amp; ultimate</p>
             </div>
           </div>
         </div>

@@ -6,6 +6,7 @@ interface FantasyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   icon?: React.ReactNode;
+  selected?: boolean;
 }
 
 export const FantasyButton: React.FC<FantasyButtonProps> = ({
@@ -14,6 +15,7 @@ export const FantasyButton: React.FC<FantasyButtonProps> = ({
   size = 'md',
   fullWidth = false,
   icon,
+  selected = false,
   className = '',
   disabled,
   onClick,
@@ -35,25 +37,25 @@ export const FantasyButton: React.FC<FantasyButtonProps> = ({
   };
 
   const sizeClasses = {
-    sm: 'px-4 py-2 text-xs font-semibold tracking-wider',
-    md: 'px-6 py-3 text-sm font-bold tracking-widest',
-    lg: 'px-8 py-4 text-base font-extrabold tracking-[0.2em]',
+    sm: 'px-3 py-2 text-[10px] tracking-wider',
+    md: 'px-4 py-2.5 text-xs tracking-widest',
+    lg: 'px-5 py-3 text-xs sm:text-sm tracking-[0.14em]',
   }[size];
 
   const variantClasses = {
     primary:
-      'bg-gradient-to-r from-love-secondaryPurple via-love-darkPurple to-love-secondaryPurple text-love-cream border border-love-pink/50 hover:border-love-pink hover:shadow-love-glow active:scale-[0.98]',
+      'bg-love-secondaryPurple text-love-cream border-2 border-love-pink shadow-[inset_0_2px_0_rgba(255,255,255,0.2),4px_4px_0_#101323] hover:bg-love-pink hover:text-love-midnight active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#101323]',
     secondary:
-      'bg-love-midnight/80 text-love-cream/90 border border-love-softPink/30 hover:border-love-softPink hover:bg-love-darkPurple/60 hover:text-white active:scale-[0.98]',
+      'bg-love-darkPurple text-love-cream border-2 border-love-cream/70 shadow-[inset_0_2px_0_rgba(255,255,255,0.12),4px_4px_0_#101323] hover:border-love-pink hover:bg-love-secondaryPurple active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#101323]',
     gold:
-      'bg-gradient-to-r from-love-darkPurple via-love-secondaryPurple to-love-darkPurple text-love-gold border border-love-gold/60 hover:border-love-gold hover:shadow-gold-glow active:scale-[0.98]',
+      'bg-[#3b2548] text-love-gold border-2 border-love-gold shadow-[inset_0_2px_0_rgba(233,199,123,0.25),4px_4px_0_#101323] hover:bg-love-gold hover:text-love-midnight active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#101323]',
     danger:
-      'bg-gradient-to-r from-red-950 via-love-darkPurple to-red-950 text-red-200 border border-red-500/50 hover:border-red-400 hover:shadow-[0_0_20px_rgba(239,68,68,0.4)] active:scale-[0.98]',
+      'bg-red-950 text-red-200 border-2 border-red-400 shadow-[4px_4px_0_#101323] hover:bg-red-500 hover:text-love-midnight active:translate-x-[2px] active:translate-y-[2px] active:shadow-[2px_2px_0_#101323]',
   }[variant];
 
   const disabledClasses = disabled
-    ? 'opacity-40 cursor-not-allowed filter grayscale hover:shadow-none hover:border-transparent active:scale-100 pointer-events-none'
-    : 'cursor-pointer transition-all duration-200';
+    ? 'opacity-40 cursor-not-allowed grayscale shadow-[2px_2px_0_#101323] pointer-events-none'
+    : 'cursor-pointer transition-colors duration-75';
 
   return (
     <button
@@ -61,21 +63,22 @@ export const FantasyButton: React.FC<FantasyButtonProps> = ({
       disabled={disabled}
       onMouseEnter={handleMouseEnter}
       onClick={handleClick}
-      className={`relative group font-cinzel uppercase rounded-md overflow-hidden select-none outline-none focus-visible:ring-2 focus-visible:ring-love-pink/80 flex items-center justify-center gap-2 ${sizeClasses} ${variantClasses} ${disabledClasses} ${
-        fullWidth ? 'w-full' : ''
-      } ${className}`}
+      className={`relative group font-pixel-display uppercase select-none outline-none focus-visible:ring-2 focus-visible:ring-love-gold flex items-center justify-center gap-2 ${sizeClasses} ${variantClasses} ${disabledClasses} ${
+        selected ? 'ring-2 ring-love-gold' : ''
+      } ${fullWidth ? 'w-full' : ''} ${className}`}
     >
-      {/* Subtle corner decorations */}
-      <span className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-love-gold opacity-60 group-hover:opacity-100 transition-opacity" />
-      <span className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-love-gold opacity-60 group-hover:opacity-100 transition-opacity" />
-      <span className="absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l border-love-gold opacity-60 group-hover:opacity-100 transition-opacity" />
-      <span className="absolute bottom-0 right-0 w-1.5 h-1.5 border-b border-r border-love-gold opacity-60 group-hover:opacity-100 transition-opacity" />
-
-      {/* Hover shimmer line */}
-      <span className="absolute inset-0 w-1/2 h-full bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-12 -translate-x-full group-hover:translate-x-[300%] transition-transform duration-1000 ease-out" />
-
-      {icon && <span className="relative z-10 transition-transform group-hover:scale-110">{icon}</span>}
-      <span className="relative z-10 drop-shadow-sm">{children}</span>
+      {/* Classic 16-bit blinking cursor arrow on hover/focus/selected */}
+      {!disabled && (
+        <span
+          className={`text-love-gold text-[10px] ${
+            selected ? 'opacity-100 animate-pulse-glow' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+          }`}
+        >
+          &#9654;
+        </span>
+      )}
+      {icon && <span className="shrink-0">{icon}</span>}
+      <span>{children}</span>
     </button>
   );
 };

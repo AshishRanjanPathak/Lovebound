@@ -2,29 +2,32 @@ import Phaser from 'phaser';
 import { BootScene } from '../scenes/BootScene';
 import { GremlinWoodsScene } from '../scenes/GremlinWoodsScene';
 
+export const LOGICAL_WIDTH = 480;
+export const LOGICAL_HEIGHT = 270;
+
 export const createPhaserConfig = (parent: HTMLElement): Phaser.Types.Core.GameConfig => {
   return {
     type: Phaser.AUTO,
     parent,
-    width: 1920,
-    height: 1080,
+    width: LOGICAL_WIDTH,
+    height: LOGICAL_HEIGHT,
     backgroundColor: '#101323',
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
-      width: 1920,
-      height: 1080,
+      width: LOGICAL_WIDTH,
+      height: LOGICAL_HEIGHT,
     },
     physics: {
       default: 'arcade',
       arcade: {
-        gravity: { x: 0, y: 1400 },
+        gravity: { x: 0, y: 680 },
         debug: false,
       },
     },
     render: {
-      antialias: true,
-      pixelArt: false,
+      antialias: false,
+      pixelArt: true,
       roundPixels: true,
     },
     scene: [BootScene, GremlinWoodsScene],

@@ -24,6 +24,9 @@ export interface GameEvents {
   'GAME:DOMINANCE_UPDATED': number; // 0 to 100
   'GAME:CHECKPOINT_REACHED': CheckpointInfo;
   'GAME:DAMAGE_DEALT': { amount: number; isCrit: boolean; type: 'love' | 'dominance' | 'physical' };
+  'GAME:PLAYER_DAMAGED': { amount: number };
+  'GAME:BOSS_UPDATED': { id: string; name: string; title: string; hp: number; maxHp: number; active: boolean };
+  'GAME:SHARD_COLLECTED': { amount: number };
   'GAME:GAME_OVER': { cause: string };
   'GAME:MISSION_COMPLETE': { territoryId: string; bossName: string; rewards: string[] };
 }

@@ -1,18 +1,60 @@
 import { settingsService } from './settingsService';
 
-type SoundType = 
+export type SoundType =
   | 'button-hover'
   | 'button-click'
   | 'menu-open'
   | 'menu-close'
   | 'magic-cast'
+  | 'melee-swing'
+  | 'jump'
+  | 'dodge'
   | 'dominance-burst'
   | 'companion-assist'
   | 'heroine-damage'
   | 'enemy-hit'
+  | 'pickup'
   | 'checkpoint-activate';
 
-type MusicTrack = 'menu' | 'gremlin-woods' | 'boss' | 'victory' | 'none';
+export type MusicTrack = 'menu' | 'gremlin-woods' | 'boss' | 'victory' | 'none';
+
+interface TrackPattern {
+  tempoMs: number;
+  lead: Array<number | null>;
+  bass: Array<number | null>;
+  leadWave: OscillatorType;
+}
+
+const PATTERNS: Record<Exclude<MusicTrack, 'none'>, TrackPattern> = {
+  // Gentle 16-bit romantic RPG arpeggio
+  menu: {
+    tempoMs: 220,
+    leadWave: 'square',
+    lead: [440, 523.25, 659.25, 880, 783.99, 659.25, 523.25, 659.25, 392, 493.88, 587.33, 783.99, 659.25, 587.33, 523.25, 493.88],
+    bass: [110, null, 220, null, 87.31, null, 174.61, null, 130.81, null, 261.63, null, 98, null, 196, null],
+  },
+  // Upbeat 16-bit SNES/Genesis forest side-scroller groove
+  'gremlin-woods': {
+    tempoMs: 165,
+    leadWave: 'square',
+    lead: [293.66, 349.23, 440, null, 523.25, 440, 392, 349.23, 329.63, 392, 493.88, null, 440, 392, 349.23, 329.63],
+    bass: [146.83, 146.83, 220, 146.83, 116.54, 116.54, 174.61, 116.54, 130.81, 130.81, 196, 130.81, 164.81, 164.81, 220, 196],
+  },
+  // Fast urgent 16-bit boss fight loop
+  boss: {
+    tempoMs: 130,
+    leadWave: 'sawtooth',
+    lead: [220, 261.63, 329.63, 220, 311.13, 329.63, 440, 392, 220, 246.94, 293.66, 349.23, 329.63, 293.66, 261.63, 246.94],
+    bass: [110, 110, 164.81, 110, 103.83, 103.83, 155.56, 103.83, 98, 98, 146.83, 98, 82.41, 110, 123.47, 130.81],
+  },
+  // Triumphant 16-bit fanfare loop
+  victory: {
+    tempoMs: 175,
+    leadWave: 'square',
+    lead: [523.25, 659.25, 783.99, 1046.5, null, 783.99, 880, 1046.5],
+    bass: [130.81, 196, 261.63, 392, 174.61, 220, 261.63, 523.25],
+  },
+};
 
 class AudioService {
   private ctx: AudioContext | null = null;
@@ -20,14 +62,20 @@ class AudioService {
   private musicGain: GainNode | null = null;
   private sfxGain: GainNode | null = null;
   private currentMusicTrack: MusicTrack = 'none';
-  private musicOscillators: OscillatorNode[] = [];
+  private pausedTrack: MusicTrack = 'none';
+  private stepTimer: number | null = null;
+  private stepIndex = 0;
   private isInitialized = false;
 
   constructor() {
-    // Lazy initialize on first user interaction
     if (typeof window !== 'undefined') {
       const initAudio = () => {
         this.init();
+        if (this.currentMusicTrack !== 'none' && this.stepTimer === null) {
+          const track = this.currentMusicTrack;
+          this.currentMusicTrack = 'none';
+          this.playMusic(track);
+        }
         window.removeEventListener('click', initAudio);
         window.removeEventListener('keydown', initAudio);
         window.removeEventListener('touchstart', initAudio);
@@ -41,7 +89,7 @@ class AudioService {
   private init() {
     if (this.isInitialized) return;
     try {
-      const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
+      const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtxClass) return;
 
       this.ctx = new AudioCtxClass();
@@ -71,8 +119,37 @@ class AudioService {
 
     const now = this.ctx.currentTime;
     this.masterGain.gain.setValueAtTime(master, now);
-    this.musicGain.gain.setValueAtTime(music * 0.4, now); // Ambient balance
-    this.sfxGain.gain.setValueAtTime(sfx * 0.6, now);
+    this.musicGain.gain.setValueAtTime(music * 0.35, now);
+    this.sfxGain.gain.setValueAtTime(sfx * 0.55, now);
+  }
+
+  private triggerTone(
+    freq: number,
+    endFreq: number,
+    durationSec: number,
+    wave: OscillatorType,
+    volume: number,
+    target: GainNode,
+    delaySec = 0
+  ) {
+    if (!this.ctx) return;
+    const start = this.ctx.currentTime + delaySec;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = wave;
+    osc.frequency.setValueAtTime(freq, start);
+    if (endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), start + durationSec);
+    }
+
+    gain.gain.setValueAtTime(volume, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + durationSec);
+
+    osc.connect(gain);
+    gain.connect(target);
+    osc.start(start);
+    osc.stop(start + durationSec + 0.01);
   }
 
   public playSound(type: SoundType) {
@@ -82,171 +159,74 @@ class AudioService {
     }
 
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      this.ctx.resume().catch(() => {});
     }
 
     const settings = settingsService.getSettings();
     if (settings.audio.muted || settings.audio.sfxVolume === 0) return;
 
-    const now = this.ctx.currentTime;
+    const out = this.sfxGain;
 
     switch (type) {
-      case 'button-hover': {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, now); // D5
-        osc.frequency.exponentialRampToValueAtTime(880, now + 0.08); // A5
-
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-
-        osc.connect(gain);
-        gain.connect(this.sfxGain);
-        osc.start(now);
-        osc.stop(now + 0.08);
+      case 'button-hover':
+        this.triggerTone(660, 880, 0.045, 'square', 0.07, out);
         break;
-      }
-
-      case 'button-click': {
-        // Magical crystal chime
-        const osc1 = this.ctx.createOscillator();
-        const osc2 = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc1.type = 'triangle';
-        osc2.type = 'sine';
-        osc1.frequency.setValueAtTime(523.25, now); // C5
-        osc1.frequency.exponentialRampToValueAtTime(1046.50, now + 0.15); // C6
-        osc2.frequency.setValueAtTime(659.25, now); // E5
-        osc2.frequency.exponentialRampToValueAtTime(1318.51, now + 0.18); // E6
-
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-
-        osc1.connect(gain);
-        osc2.connect(gain);
-        gain.connect(this.sfxGain);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + 0.22);
-        osc2.stop(now + 0.22);
+      case 'button-click':
+        this.triggerTone(523.25, 523.25, 0.06, 'square', 0.14, out, 0);
+        this.triggerTone(783.99, 1046.5, 0.11, 'square', 0.14, out, 0.05);
         break;
-      }
-
-      case 'magic-cast': {
-        // Love magic staff sound: high twinkling sweep
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(1760, now + 0.25);
-
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-
-        osc.connect(gain);
-        gain.connect(this.sfxGain);
-        osc.start(now);
-        osc.stop(now + 0.3);
+      case 'menu-open':
+        this.triggerTone(392, 783.99, 0.12, 'square', 0.12, out);
         break;
-      }
-
-      case 'dominance-burst': {
-        // Heavy resonant sub-bass surge
-        const osc = this.ctx.createOscillator();
-        const subOsc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = 'sawtooth';
-        subOsc.type = 'sine';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(40, now + 0.6);
-        subOsc.frequency.setValueAtTime(80, now);
-        subOsc.frequency.exponentialRampToValueAtTime(30, now + 0.7);
-
-        gain.gain.setValueAtTime(0.35, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
-
-        osc.connect(gain);
-        subOsc.connect(gain);
-        gain.connect(this.sfxGain);
-
-        osc.start(now);
-        subOsc.start(now);
-        osc.stop(now + 0.7);
-        subOsc.stop(now + 0.7);
+      case 'menu-close':
+        this.triggerTone(659.25, 329.63, 0.12, 'square', 0.12, out);
         break;
-      }
-
-      case 'companion-assist': {
-        // Princess protective blessing harmonic chord
-        [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
-          if (!this.ctx || !this.sfxGain) return;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.05);
-
-          gain.gain.setValueAtTime(0.12, now + idx * 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5 + idx * 0.05);
-
-          osc.connect(gain);
-          gain.connect(this.sfxGain);
-          osc.start(now + idx * 0.05);
-          osc.stop(now + 0.5 + idx * 0.05);
+      case 'jump':
+        this.triggerTone(220, 587.33, 0.12, 'square', 0.14, out);
+        break;
+      case 'dodge':
+        this.triggerTone(440, 140, 0.14, 'triangle', 0.18, out);
+        break;
+      case 'melee-swing':
+        this.triggerTone(340, 110, 0.09, 'sawtooth', 0.16, out);
+        break;
+      case 'magic-cast':
+        this.triggerTone(523.25, 1318.5, 0.16, 'square', 0.14, out);
+        this.triggerTone(659.25, 1567.98, 0.14, 'triangle', 0.1, out, 0.03);
+        break;
+      case 'enemy-hit':
+        this.triggerTone(180, 65, 0.1, 'sawtooth', 0.2, out);
+        break;
+      case 'heroine-damage':
+        this.triggerTone(260, 75, 0.22, 'sawtooth', 0.24, out);
+        break;
+      case 'pickup':
+        this.triggerTone(659.25, 659.25, 0.06, 'square', 0.14, out, 0);
+        this.triggerTone(987.77, 1318.51, 0.14, 'square', 0.14, out, 0.06);
+        break;
+      case 'companion-assist':
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          this.triggerTone(freq, freq, 0.18, 'square', 0.11, out, idx * 0.045);
         });
         break;
-      }
-
-      case 'checkpoint-activate': {
-        // Shrine resonance sound
+      case 'dominance-burst':
+        this.triggerTone(150, 38, 0.55, 'sawtooth', 0.3, out);
+        this.triggerTone(440, 880, 0.35, 'square', 0.14, out, 0.08);
+        break;
+      case 'checkpoint-activate':
         [440, 554.37, 659.25, 880].forEach((freq, idx) => {
-          if (!this.ctx || !this.sfxGain) return;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-
-          gain.gain.setValueAtTime(0.15, now + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
-
-          osc.connect(gain);
-          gain.connect(this.sfxGain);
-          osc.start(now + idx * 0.08);
-          osc.stop(now + 0.8);
+          this.triggerTone(freq, freq, 0.25, 'square', 0.14, out, idx * 0.08);
         });
-        break;
-      }
-
-      case 'enemy-hit': {
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(220, now);
-        osc.frequency.exponentialRampToValueAtTime(80, now + 0.12);
-
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-
-        osc.connect(gain);
-        gain.connect(this.sfxGain);
-        osc.start(now);
-        osc.stop(now + 0.12);
-        break;
-      }
-
-      default:
         break;
     }
   }
 
   public playMusic(track: MusicTrack) {
-    if (this.currentMusicTrack === track) return;
+    if (this.currentMusicTrack === track && this.stepTimer !== null) return;
     this.stopMusic();
 
     this.currentMusicTrack = track;
+    this.pausedTrack = 'none';
     if (track === 'none') return;
 
     if (!this.ctx || !this.musicGain) {
@@ -255,70 +235,59 @@ class AudioService {
     }
 
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      this.ctx.resume().catch(() => {});
     }
 
-    const settings = settingsService.getSettings();
-    if (settings.audio.muted || settings.audio.musicVolume === 0) return;
+    const pattern = PATTERNS[track];
+    if (!pattern) return;
 
-    // Procedural ambient anime fantasy chord progression pad
-    const chords: Record<MusicTrack, number[][]> = {
-      menu: [
-        [220, 261.63, 329.63, 440], // A minor
-        [174.61, 220, 261.63, 349.23], // F major
-        [261.63, 329.63, 392, 523.25], // C major
-        [196, 246.94, 293.66, 392], // G major
-      ],
-      'gremlin-woods': [
-        [146.83, 174.61, 220, 293.66], // D minor
-        [130.81, 164.81, 196, 261.63], // C minor/ambient
-        [116.54, 146.83, 174.61, 233.08], // Bb
-        [164.81, 196, 246.94, 329.63], // E minor
-      ],
-      boss: [
-        [110, 130.81, 164.81, 220],
-        [98, 123.47, 146.83, 196],
-      ],
-      victory: [
-        [261.63, 329.63, 392, 523.25],
-        [349.23, 440, 523.25, 698.46],
-      ],
-      none: [],
+    this.stepIndex = 0;
+
+    const scheduleStep = () => {
+      if (!this.ctx || !this.musicGain) return;
+      const settings = settingsService.getSettings();
+      if (settings.audio.muted || settings.audio.musicVolume === 0) return;
+      if (this.ctx.state === 'suspended') return;
+
+      const idx = this.stepIndex % pattern.lead.length;
+      const leadFreq = pattern.lead[idx];
+      const bassFreq = pattern.bass[idx % pattern.bass.length];
+      const noteLen = (pattern.tempoMs / 1000) * 0.85;
+
+      if (leadFreq !== null) {
+        this.triggerTone(leadFreq, leadFreq, noteLen, pattern.leadWave, 0.09, this.musicGain);
+      }
+      if (bassFreq !== null) {
+        this.triggerTone(bassFreq, bassFreq, noteLen, 'triangle', 0.14, this.musicGain);
+      }
+
+      this.stepIndex++;
     };
 
-    const trackChords = chords[track];
-    if (!trackChords || trackChords.length === 0) return;
+    scheduleStep();
+    this.stepTimer = window.setInterval(scheduleStep, pattern.tempoMs);
+  }
 
-    // Create a gentle pulsing pad loop
-    const fundamental = trackChords[0];
-    fundamental.forEach(freq => {
-      if (!this.ctx || !this.musicGain) return;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+  public pauseMusic() {
+    if (this.currentMusicTrack !== 'none') {
+      this.pausedTrack = this.currentMusicTrack;
+      this.stopMusic();
+    }
+  }
 
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-
-      gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
-
-      osc.connect(gain);
-      gain.connect(this.musicGain);
-      osc.start();
-
-      this.musicOscillators.push(osc);
-    });
+  public resumeMusic() {
+    if (this.pausedTrack !== 'none') {
+      const track = this.pausedTrack;
+      this.pausedTrack = 'none';
+      this.playMusic(track);
+    }
   }
 
   public stopMusic() {
-    this.musicOscillators.forEach(osc => {
-      try {
-        osc.stop();
-        osc.disconnect();
-      } catch {
-        // already stopped
-      }
-    });
-    this.musicOscillators = [];
+    if (this.stepTimer !== null) {
+      clearInterval(this.stepTimer);
+      this.stepTimer = null;
+    }
     this.currentMusicTrack = 'none';
   }
 }

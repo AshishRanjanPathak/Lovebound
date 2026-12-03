@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { HeroineState, CompanionState, TerritoryId, CheckpointInfo } from '../types/game';
+import { HeroineState, CompanionState, TerritoryId, CheckpointInfo, BossStatus } from '../types/game';
 import { SaveData } from '../types/save';
 import { saveService } from '../services/saveService';
 import { gameEventBus } from '../events/gameEventBus';
@@ -12,17 +12,26 @@ interface GameStoreState {
   currentCheckpointId: string;
   currentCheckpointName: string;
   chapterName: string;
+  objectiveText: string;
   playtimeSeconds: number;
+  coins: number;
+  shards: number;
   isPaused: boolean;
 
   heroine: HeroineState;
   companion: CompanionState;
+  boss: BossStatus | null;
 
   // Actions
   initializeSession: (slotId: number, save: SaveData) => void;
   setPaused: (paused: boolean) => void;
+  setObjectiveText: (text: string) => void;
   updateHeroine: (partial: Partial<HeroineState>) => void;
+  damageHeroine: (amount: number) => boolean; // returns true if HP hits 0
+  healHeroine: (amount: number) => void;
   updateCompanion: (partial: Partial<CompanionState>) => void;
+  updateBoss: (boss: BossStatus | null) => void;
+  addShards: (amount: number) => void;
   addDominance: (amount: number) => void;
   consumeDominance: () => boolean;
   reachCheckpoint: (checkpoint: CheckpointInfo) => void;
@@ -37,9 +46,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   currentTerritoryId: 'gremlin-woods',
   currentTerritoryName: 'Gremlin Woods',
   currentCheckpointId: 'whispering-grove',
-  currentCheckpointName: 'Whispering Grove Ancient Shrine',
-  chapterName: 'Prologue: Whispers in the Mist',
+  currentCheckpointName: 'Whispering Grove Shrine',
+  chapterName: 'ACT I: Gremlin Woods (16-Bit Prototype)',
+  objectiveText: 'Traverse Gremlin Woods & break HATA’s Mirage',
   playtimeSeconds: 0,
+  coins: 150,
+  shards: 12,
   isPaused: false,
 
   heroine: {
@@ -55,8 +67,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     isAttacking: false,
     isDodging: false,
     facing: 'right',
-    x: 200,
-    y: 700,
+    x: 64,
+    y: 210,
   },
 
   companion: {
@@ -66,10 +78,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     abilityReady: true,
     abilityCooldown: 0,
     maxAbilityCooldown: 12,
-    statusText: 'Standing faithfully beside you',
-    x: 140,
-    y: 660,
+    statusText: 'Following beside you',
+    x: 40,
+    y: 196,
   },
+
+  boss: null,
 
   initializeSession: (slotId, save) => {
     set({
@@ -80,8 +94,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       currentCheckpointId: save.checkpointId,
       currentCheckpointName: save.checkpointName,
       chapterName: save.chapter,
+      objectiveText: 'Traverse Gremlin Woods & break HATA’s Mirage',
       playtimeSeconds: save.playtimeSeconds,
+      coins: save.coins ?? 150,
+      shards: save.shards ?? 12,
       isPaused: false,
+      boss: null,
       heroine: {
         name: save.heroineName,
         title: 'Maiden of the Staff of Love',
@@ -95,8 +113,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         isAttacking: false,
         isDodging: false,
         facing: 'right',
-        x: 200,
-        y: 700,
+        x: 64,
+        y: 210,
       },
     });
   },
@@ -110,15 +128,45 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
   },
 
+  setObjectiveText: (text) => set({ objectiveText: text }),
+
   updateHeroine: (partial) => {
     set(state => ({
       heroine: { ...state.heroine, ...partial },
     }));
   },
 
+  damageHeroine: (amount) => {
+    const currentHp = get().heroine.hp;
+    const nextHp = Math.max(0, currentHp - Math.max(0, amount));
+    set(state => ({
+      heroine: { ...state.heroine, hp: nextHp },
+    }));
+    return nextHp === 0;
+  },
+
+  healHeroine: (amount) => {
+    set(state => ({
+      heroine: {
+        ...state.heroine,
+        hp: Math.min(state.heroine.maxHp, state.heroine.hp + Math.max(0, amount)),
+        magic: Math.min(state.heroine.maxMagic, state.heroine.magic + Math.floor(amount * 0.5)),
+      },
+    }));
+  },
+
   updateCompanion: (partial) => {
     set(state => ({
       companion: { ...state.companion, ...partial },
+    }));
+  },
+
+  updateBoss: (boss) => set({ boss }),
+
+  addShards: (amount) => {
+    set(state => ({
+      shards: state.shards + amount,
+      coins: state.coins + amount * 10,
     }));
   },
 
@@ -168,7 +216,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
 
   saveCurrentProgress: async () => {
-    const { activeSlotId, heroine, currentTerritoryId, currentTerritoryName, currentCheckpointId, currentCheckpointName, chapterName, playtimeSeconds } = get();
+    const {
+      activeSlotId,
+      heroine,
+      currentTerritoryId,
+      currentTerritoryName,
+      currentCheckpointId,
+      currentCheckpointName,
+      chapterName,
+      playtimeSeconds,
+      coins,
+      shards,
+    } = get();
     if (activeSlotId === null) return;
 
     await saveService.updateSave(activeSlotId, {
@@ -184,6 +243,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       checkpointName: currentCheckpointName,
       chapter: chapterName,
       playtimeSeconds,
+      coins,
+      shards,
     });
   },
 
@@ -191,6 +252,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({
       activeSlotId: null,
       activeSave: null,
+      boss: null,
       isPaused: false,
     });
   },

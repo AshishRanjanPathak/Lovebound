@@ -49,67 +49,61 @@ export const PauseMenu: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-love-midnight/90 backdrop-blur-md select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-love-midnight/90 select-none"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="relative w-full max-w-2xl bg-gradient-to-b from-love-darkPurple via-love-midnight to-love-darkPurple border-2 border-love-pink/50 rounded-2xl shadow-2xl p-6 sm:p-8 overflow-hidden">
-        {/* Corner Ornaments */}
-        <div className="absolute top-2 left-2 w-3.5 h-3.5 border-t-2 border-l-2 border-love-gold pointer-events-none" />
-        <div className="absolute top-2 right-2 w-3.5 h-3.5 border-t-2 border-r-2 border-love-gold pointer-events-none" />
-        <div className="absolute bottom-2 left-2 w-3.5 h-3.5 border-b-2 border-l-2 border-love-gold pointer-events-none" />
-        <div className="absolute bottom-2 right-2 w-3.5 h-3.5 border-b-2 border-r-2 border-love-gold pointer-events-none" />
-
-        {/* Title */}
-        <div className="text-center mb-6">
-          <h2 className="font-cinzel text-2xl sm:text-3xl font-extrabold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-love-softPink via-white to-love-pink drop-shadow-love-glow">
+      <div className="relative w-full max-w-2xl pixel-box-pink p-6 sm:p-7 overflow-hidden">
+        <div className="text-center mb-5">
+          <h2 className="font-pixel-display text-xl sm:text-2xl text-love-cream drop-shadow-[3px_3px_0_#5125A8]">
             GAME PAUSED
           </h2>
-          <p className="font-cinzel text-xs text-love-gold uppercase tracking-[0.2em] mt-1">
-            Chronicles of Devotion Paused
+          <p className="font-pixel-ui text-[11px] text-love-gold uppercase tracking-widest mt-1">
+            16-BIT CHRONICLE SUSPENDED
           </p>
         </div>
 
-        {/* Session Stats Briefing */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-love-midnight/60 border border-love-secondaryPurple/40 mb-6 text-xs">
+        {/* Status Summary */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 pixel-box mb-5 text-xs">
           <div className="space-y-1.5">
-            <p className="font-cinzel text-love-gold font-bold">{currentTerritoryName}</p>
-            <p className="text-love-cream/80 truncate">{currentCheckpointName}</p>
-            <p className="text-love-softPink/60 text-[11px]">{chapterName}</p>
+            <p className="font-pixel-display text-[10px] text-love-gold">{currentTerritoryName.toUpperCase()}</p>
+            <p className="text-love-cream truncate">{currentCheckpointName}</p>
+            <p className="text-love-softPink/75 text-[10px]">{chapterName}</p>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between text-love-cream">
               <span className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-love-softPink" />
-                <span>Elapsed Time</span>
+                <span>TIME</span>
               </span>
-              <span className="font-mono text-love-gold font-bold">{formatPlaytime(playtimeSeconds)}</span>
+              <span className="font-pixel-display text-[10px] text-love-gold">{formatPlaytime(playtimeSeconds)}</span>
             </div>
 
             <div className="flex items-center justify-between text-love-cream">
               <span className="flex items-center gap-1.5">
                 <Heart className="w-3.5 h-3.5 text-love-pink" />
-                <span>Heroine Vitality</span>
+                <span>HP</span>
               </span>
-              <span className="font-bold text-love-softPink">{heroine.hp} / {heroine.maxHp} HP</span>
+              <span className="font-pixel-display text-[10px] text-love-pink">{heroine.hp}/{heroine.maxHp}</span>
             </div>
 
             <div className="flex items-center justify-between text-love-cream">
               <span className="flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-love-gold" />
-                <span>Princess Blessing</span>
+                <span>ELINORE</span>
               </span>
-              <span className="font-bold text-love-gold">{companion.abilityReady ? 'Ready' : 'Recharging'}</span>
+              <span className="font-pixel-display text-[10px] text-love-gold">
+                {companion.abilityReady ? 'READY' : 'WAIT'}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Confirmation: Restart Checkpoint */}
         {confirmRestart && (
-          <div className="p-4 mb-4 rounded-xl bg-red-950/70 border border-red-500/70 text-red-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="p-3.5 mb-4 bg-red-950 border-2 border-red-400 text-red-100 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />
-              <p className="text-xs">Restart at the last ancient shrine checkpoint? Recent unsaved skirmish progress will reset.</p>
+              <AlertTriangle className="w-5 h-5 text-red-300 shrink-0" />
+              <p className="text-xs">Restart from the last activated shrine checkpoint?</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <FantasyButton size="sm" variant="secondary" onClick={() => setConfirmRestart(false)}>
@@ -122,12 +116,11 @@ export const PauseMenu: React.FC = () => {
           </div>
         )}
 
-        {/* Confirmation: Exit to Main Menu */}
         {confirmMainMenu && (
-          <div className="p-4 mb-4 rounded-xl bg-love-darkPurple/90 border border-love-pink/70 text-love-cream flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="p-3.5 mb-4 pixel-box-gold text-love-cream flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-love-pink shrink-0" />
-              <p className="text-xs">Save progress and return to the main menu screen?</p>
+              <AlertTriangle className="w-5 h-5 text-love-gold shrink-0" />
+              <p className="text-xs">Save progress and return to the title screen?</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <FantasyButton size="sm" variant="secondary" onClick={() => setConfirmMainMenu(false)}>
@@ -140,13 +133,12 @@ export const PauseMenu: React.FC = () => {
           </div>
         )}
 
-        {/* Menu Actions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <FantasyButton
             variant="primary"
             size="md"
             fullWidth
-            icon={<Play className="w-4 h-4 fill-current" />}
+            icon={<Play className="w-3.5 h-3.5 fill-current" />}
             onClick={handleResume}
           >
             Resume (ESC)
@@ -156,17 +148,17 @@ export const PauseMenu: React.FC = () => {
             variant="secondary"
             size="md"
             fullWidth
-            icon={<RotateCcw className="w-4 h-4" />}
+            icon={<RotateCcw className="w-3.5 h-3.5" />}
             onClick={() => setConfirmRestart(true)}
           >
-            Restart Checkpoint
+            Restart Shrine
           </FantasyButton>
 
           <FantasyButton
             variant="secondary"
             size="md"
             fullWidth
-            icon={<Backpack className="w-4 h-4" />}
+            icon={<Backpack className="w-3.5 h-3.5" />}
             onClick={() => openOverlay('inventory')}
           >
             Inventory
@@ -176,17 +168,17 @@ export const PauseMenu: React.FC = () => {
             variant="secondary"
             size="md"
             fullWidth
-            icon={<Map className="w-4 h-4" />}
+            icon={<Map className="w-3.5 h-3.5" />}
             onClick={() => openOverlay('map')}
           >
-            Kingdom Map
+            World Map
           </FantasyButton>
 
           <FantasyButton
             variant="secondary"
             size="md"
             fullWidth
-            icon={<Sliders className="w-4 h-4" />}
+            icon={<Sliders className="w-3.5 h-3.5" />}
             onClick={() => openOverlay('settings')}
           >
             Settings
@@ -196,7 +188,7 @@ export const PauseMenu: React.FC = () => {
             variant="gold"
             size="md"
             fullWidth
-            icon={<Home className="w-4 h-4" />}
+            icon={<Home className="w-3.5 h-3.5" />}
             onClick={() => setConfirmMainMenu(true)}
           >
             Main Menu

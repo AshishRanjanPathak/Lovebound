@@ -18,10 +18,11 @@ LOVEBOUND uses a hybrid architecture combining **React 18** and **Phaser 3**:
                               |
 +-----------------------------v-----------------------------+
 |                      PHASER 3 ENGINE                      |
-|  - 1920x1080 Logical 16:9 Viewport (Phaser.Scale.FIT)     |
-|  - Arcade Physics (Gravity, Platforms, Colliders)         |
-|  - Entities: Heroine (Player), Princess (AI Companion)    |
-|  - Combat: Projectiles, Floater Texts, Parallax Scenery   |
+|  - 480x270 16-Bit Pixel Viewport (pixelArt: true)          |
+|  - 1920x270 Side-Scrolling Stage & Parallax Layers         |
+|  - Indexed Palette Pixel Spritesheets & Animations         |
+|  - Arcade Physics (Gravity, Rune Platforms, Colliders)     |
+|  - Entities: Heroine, Princess Companion, Imps, HATA Boss  |
 |  - Scenes: BootScene, GremlinWoodsScene                   |
 +-----------------------------------------------------------+
 ```

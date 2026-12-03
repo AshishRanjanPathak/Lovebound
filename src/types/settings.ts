@@ -28,6 +28,7 @@ export interface SettingsData {
     graphicsQuality: GraphicsQuality;
     particlesEnabled: boolean;
     screenShake: boolean;
+    scanlinesEnabled: boolean;
     brightness: number; // 50 to 150 (percentage)
   };
   gameplay: {

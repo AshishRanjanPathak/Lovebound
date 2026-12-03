@@ -21,7 +21,7 @@ export const PhaserGame: React.FC = () => {
 
   const [isPortraitMobile, setIsPortraitMobile] = useState(false);
 
-  // Playtime interval loop
+  // Playtime counter
   useEffect(() => {
     const timer = setInterval(() => {
       incrementPlaytime();
@@ -29,7 +29,7 @@ export const PhaserGame: React.FC = () => {
     return () => clearInterval(timer);
   }, [incrementPlaytime]);
 
-  // Orientation and resize listener
+  // Orientation warning on narrow portrait viewports
   useEffect(() => {
     const checkOrientation = () => {
       const isPortrait = window.innerHeight > window.innerWidth && window.innerWidth < 850;
@@ -45,7 +45,7 @@ export const PhaserGame: React.FC = () => {
     };
   }, []);
 
-  // Handle visibility changes (auto-pause when tab goes to background)
+  // Auto-pause on tab hide / window blur
   useEffect(() => {
     const handleVisibility = () => {
       if (document.hidden && !isPaused) {
@@ -57,7 +57,7 @@ export const PhaserGame: React.FC = () => {
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, [isPaused, openOverlay, setPaused]);
 
-  // Mount Phaser Game Instance
+  // Mount Phaser 16-bit engine
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -75,31 +75,31 @@ export const PhaserGame: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative w-full h-full overflow-hidden select-none bg-love-midnight">
-      {/* Phaser Canvas Mount Container */}
+    <div className="relative w-full h-full overflow-hidden select-none bg-[#0a0c17]">
+      {/* Phaser 480x270 Pixel-Art Canvas Container */}
       <div
         ref={containerRef}
         className="w-full h-full flex items-center justify-center overflow-hidden"
       />
 
-      {/* React HUD Layer */}
+      {/* React 16-Bit HUD Overlay */}
       <GameHUD />
 
-      {/* Friendly Mobile Rotate Banner (Non-blocking advice) */}
+      {/* Mobile Landscape Advisory Banner */}
       {isPortraitMobile && (
-        <div className="fixed top-4 left-4 right-4 z-50 p-3 rounded-xl bg-love-darkPurple/95 border border-love-gold/60 text-love-cream text-xs flex items-center justify-between shadow-2xl backdrop-blur-md animate-in slide-in-from-top">
+        <div className="fixed top-4 left-4 right-4 z-50 p-3 pixel-box-gold text-love-cream text-xs flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <RotateCw className="w-5 h-5 text-love-gold animate-spin" />
             <div>
-              <p className="font-cinzel font-bold text-love-gold">Landscape Recommended</p>
-              <p className="text-[11px] text-love-softPink/80">Rotate your device for the full combat arena</p>
+              <p className="font-pixel-display text-[10px] text-love-gold">ROTATE TO LANDSCAPE</p>
+              <p className="text-xs font-pixel-body text-love-softPink">Best played in 16:9 widescreen</p>
             </div>
           </div>
           <button
             onClick={() => setIsPortraitMobile(false)}
-            className="px-2 py-1 text-[10px] uppercase font-cinzel rounded bg-love-midnight/80 border border-white/20 text-love-cream"
+            className="px-2 py-1 text-[10px] font-pixel-ui bg-love-midnight border border-love-cream text-love-cream"
           >
-            Dismiss
+            OK
           </button>
         </div>
       )}

@@ -15,26 +15,86 @@ body {
   background-color: #101323;
   color: #fff4eb;
   touch-action: none;
+  image-rendering: pixelated;
+  font-smooth: never;
+  -webkit-font-smoothing: none;
 }
 
-/* Custom Scrollbar */
+canvas {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* 16-bit SNES/Genesis-style dithered background pattern */
+.pixel-dither-bg {
+  background-color: #101323;
+  background-image:
+    radial-gradient(#21162f 1px, transparent 0),
+    radial-gradient(#1a1228 1px, transparent 0);
+  background-size: 4px 4px;
+  background-position: 0 0, 2px 2px;
+}
+
+/* Authentic 16-bit RPG Window Frame */
+.pixel-box {
+  border: 2px solid #fff4eb;
+  box-shadow:
+    inset 0 0 0 2px #55306f,
+    0 0 0 2px #101323,
+    4px 4px 0 2px rgba(16, 19, 35, 0.95);
+  background: linear-gradient(180deg, #21162f 0%, #101323 100%);
+}
+
+.pixel-box-pink {
+  border: 2px solid #ff79b7;
+  box-shadow:
+    inset 0 0 0 2px #55306f,
+    0 0 0 2px #101323,
+    4px 4px 0 2px rgba(16, 19, 35, 0.95);
+  background: linear-gradient(180deg, #2b183d 0%, #101323 100%);
+}
+
+.pixel-box-gold {
+  border: 2px solid #e9c77b;
+  box-shadow:
+    inset 0 0 0 2px #55306f,
+    0 0 0 2px #101323,
+    4px 4px 0 2px rgba(16, 19, 35, 0.95);
+  background: linear-gradient(180deg, #2b1b38 0%, #101323 100%);
+}
+
+/* Optional CRT Scanlines Overlay */
+.crt-scanlines {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0) 50%,
+    rgba(0, 0, 0, 0.28) 50%,
+    rgba(0, 0, 0, 0.28) 100%
+  );
+  background-size: 100% 4px;
+}
+
+/* Custom Pixel Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(16, 19, 35, 0.6);
-  border-radius: 4px;
+  background: #101323;
+  border-left: 2px solid #55306f;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 121, 183, 0.4);
-  border-radius: 4px;
+  background: #ff79b7;
+  border: 2px solid #101323;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 121, 183, 0.7);
+  background: #e9c77b;
 }
 
 /* Accessibility: High Contrast */
@@ -43,7 +103,7 @@ body {
 }
 
 .high-contrast * {
-  border-color: rgba(255, 255, 255, 0.6) !important;
+  border-color: #ffffff !important;
   color: #ffffff !important;
 }
 

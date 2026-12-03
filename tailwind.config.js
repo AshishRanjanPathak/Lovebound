@@ -7,6 +7,9 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      gridTemplateColumns: {
+        '16': 'repeat(16, minmax(0, 1fr))',
+      },
       colors: {
         love: {
           midnight: '#101323',
@@ -21,44 +24,47 @@ export default {
         }
       },
       fontFamily: {
-        cinzel: ['Cinzel', 'Trajan Pro', 'Georgia', 'serif'],
-        sans: ['Plus Jakarta Sans', 'Inter', 'Segoe UI', 'sans-serif'],
+        // Keep 'cinzel' alias mapped to crisp 16-bit pixel display font so all classes stay retro-consistent
+        cinzel: ['"Press Start 2P"', '"Silkscreen"', 'monospace'],
+        'pixel-display': ['"Press Start 2P"', '"Silkscreen"', 'monospace'],
+        'pixel-ui': ['"Silkscreen"', '"Press Start 2P"', 'monospace'],
+        'pixel-body': ['"VT323"', '"Silkscreen"', 'monospace'],
+        sans: ['"Silkscreen"', '"VT323"', 'monospace'],
       },
       boxShadow: {
-        'love-glow': '0 0 25px rgba(255, 121, 183, 0.45)',
-        'violet-glow': '0 0 25px rgba(139, 92, 246, 0.5)',
-        'gold-glow': '0 0 20px rgba(233, 199, 123, 0.4)',
-        'card-soft': '0 10px 30px -5px rgba(16, 19, 35, 0.7), 0 0 0 1px rgba(244, 154, 194, 0.15)',
-        'card-active': '0 15px 40px -5px rgba(16, 19, 35, 0.9), 0 0 0 1px rgba(255, 121, 183, 0.4), 0 0 25px rgba(255, 121, 183, 0.25)',
+        'love-glow': '0 0 0 2px #FF79B7, 4px 4px 0 0 #101323',
+        'violet-glow': '0 0 0 2px #8B5CF6, 4px 4px 0 0 #101323',
+        'gold-glow': '0 0 0 2px #E9C77B, 4px 4px 0 0 #101323',
+        'pixel-window': 'inset 0 0 0 2px #55306F, 0 0 0 2px #101323, 0 0 0 4px #FFF4EB, 6px 6px 0 4px rgba(10, 12, 24, 0.9)',
+        'pixel-window-pink': 'inset 0 0 0 2px #55306F, 0 0 0 2px #101323, 0 0 0 4px #FF79B7, 6px 6px 0 4px rgba(10, 12, 24, 0.95)',
+        'pixel-window-gold': 'inset 0 0 0 2px #55306F, 0 0 0 2px #101323, 0 0 0 4px #E9C77B, 6px 6px 0 4px rgba(10, 12, 24, 0.95)',
+        'card-soft': '0 4px 0 0 #101323, inset 0 0 0 2px rgba(244, 154, 194, 0.25)',
+        'card-active': '0 0 0 2px #FF79B7, 4px 4px 0 0 #101323',
       },
       animation: {
-        'float-slow': 'float 6s ease-in-out infinite',
-        'float-reverse': 'floatRev 7s ease-in-out infinite',
-        'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
-        'shimmer': 'shimmer 2.5s infinite linear',
-        'staff-sparkle': 'sparkle 2s ease-in-out infinite',
+        'float-slow': 'pixelBob 1.2s steps(2, end) infinite',
+        'float-reverse': 'pixelBobRev 1.4s steps(2, end) infinite',
+        'pulse-glow': 'pixelBlink 1s steps(2, end) infinite',
+        'shimmer': 'shimmer 2.5s steps(8, end) infinite',
+        'staff-sparkle': 'pixelBlink 0.8s steps(2, end) infinite',
       },
       keyframes: {
-        float: {
+        pixelBob: {
           '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
+          '50%': { transform: 'translateY(-4px)' },
         },
-        floatRev: {
+        pixelBobRev: {
           '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(8px)' },
+          '50%': { transform: 'translateY(4px)' },
         },
-        pulseGlow: {
-          '0%, 100%': { opacity: '0.6', filter: 'drop-shadow(0 0 8px rgba(255, 121, 183, 0.4))' },
-          '50%': { opacity: '1', filter: 'drop-shadow(0 0 20px rgba(255, 121, 183, 0.8))' },
+        pixelBlink: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.45' },
         },
         shimmer: {
           '0%': { backgroundPosition: '-200% 0' },
           '100%': { backgroundPosition: '200% 0' },
         },
-        sparkle: {
-          '0%, 100%': { opacity: '0.4', transform: 'scale(0.8)' },
-          '50%': { opacity: '1', transform: 'scale(1.2)' },
-        }
       }
     },
   },

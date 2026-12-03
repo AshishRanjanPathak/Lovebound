@@ -47,18 +47,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
-      title="System Configurations"
-      subtitle="Refine Your Magical Journey"
+      title="SYSTEM OPTIONS"
+      subtitle="16-Bit Audio, CRT Display &amp; Key Config"
       maxWidth="max-w-4xl"
     >
       {/* Category Tabs */}
-      <div className="flex flex-wrap items-center gap-2 pb-4 mb-6 border-b border-love-secondaryPurple/30">
+      <div className="flex flex-wrap items-center gap-2 pb-4 mb-5 border-b-2 border-love-secondaryPurple/60">
         {[
           { id: 'audio', label: 'Audio', icon: Volume2 },
           { id: 'display', label: 'Display', icon: Monitor },
           { id: 'gameplay', label: 'Gameplay', icon: Sliders },
           { id: 'controls', label: 'Controls', icon: Gamepad2 },
-          { id: 'accessibility', label: 'Accessibility', icon: Accessibility },
+          { id: 'accessibility', label: 'Access', icon: Accessibility },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -69,13 +69,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                 audioService.playSound('button-hover');
                 setActiveTab(tab.id as SettingsTab);
               }}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-cinzel text-xs font-bold tracking-wider transition-all ${
+              className={`flex items-center gap-2 px-3 py-2 font-pixel-display text-[10px] uppercase border-2 transition-colors ${
                 isActive
-                  ? 'bg-love-pink text-love-midnight shadow-love-glow'
-                  : 'bg-love-darkPurple/50 text-love-softPink hover:bg-love-secondaryPurple/40 hover:text-white'
+                  ? 'bg-love-pink text-love-midnight border-love-cream shadow-[3px_3px_0_#101323]'
+                  : 'bg-love-darkPurple text-love-softPink border-love-secondaryPurple hover:border-love-pink hover:text-white'
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-3.5 h-3.5" />
               <span>{tab.label}</span>
             </button>
           );
@@ -83,29 +83,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
       </div>
 
       {/* Tab Panels */}
-      <div className="space-y-6 min-h-[300px]">
-        {/* AUDIO */}
+      <div className="space-y-4 min-h-[280px] text-xs">
         {activeTab === 'audio' && (
-          <div className="space-y-5">
-            {/* Mute Toggle */}
-            <div className="flex items-center justify-between p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-3 pixel-box">
               <div>
-                <span className="font-cinzel text-sm text-love-cream font-bold">Mute All Audio</span>
-                <p className="text-xs text-love-softPink/70">Silences all background harmonies and magic sounds</p>
+                <span className="font-pixel-display text-[11px] text-love-cream">MUTE CHIPTUNE AUDIO</span>
+                <p className="text-xs text-love-softPink/80 mt-1">Silence all 16-bit synth music and SFX</p>
               </div>
               <input
                 type="checkbox"
                 checked={settings.audio.muted}
                 onChange={(e) => updateSetting('audio', { muted: e.target.checked })}
-                className="w-5 h-5 accent-love-pink cursor-pointer rounded"
+                className="w-5 h-5 accent-love-pink cursor-pointer"
               />
             </div>
 
-            {/* Master Volume */}
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs font-cinzel">
-                <span className="text-love-cream">Master Volume</span>
-                <span className="text-love-gold font-bold">{settings.audio.masterVolume}%</span>
+            <div className="space-y-1.5">
+              <div className="flex justify-between font-pixel-display text-[10px]">
+                <span>MASTER VOLUME</span>
+                <span className="text-love-gold">{settings.audio.masterVolume}%</span>
               </div>
               <input
                 type="range"
@@ -117,11 +114,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               />
             </div>
 
-            {/* Music Volume */}
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs font-cinzel">
-                <span className="text-love-cream">Kingdom Harmonies (Music)</span>
-                <span className="text-love-gold font-bold">{settings.audio.musicVolume}%</span>
+            <div className="space-y-1.5">
+              <div className="flex justify-between font-pixel-display text-[10px]">
+                <span>BGM SEQUENCER</span>
+                <span className="text-love-gold">{settings.audio.musicVolume}%</span>
               </div>
               <input
                 type="range"
@@ -133,11 +129,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               />
             </div>
 
-            {/* SFX Volume */}
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs font-cinzel">
-                <span className="text-love-cream">Magic &amp; Combat SFX</span>
-                <span className="text-love-gold font-bold">{settings.audio.sfxVolume}%</span>
+            <div className="space-y-1.5">
+              <div className="flex justify-between font-pixel-display text-[10px]">
+                <span>RETRO SFX</span>
+                <span className="text-love-gold">{settings.audio.sfxVolume}%</span>
               </div>
               <input
                 type="range"
@@ -151,32 +146,42 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           </div>
         )}
 
-        {/* DISPLAY */}
         {activeTab === 'display' && (
-          <div className="space-y-5">
-            {/* Fullscreen Button */}
-            <div className="flex items-center justify-between p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-3 pixel-box">
               <div>
-                <span className="font-cinzel text-sm text-love-cream font-bold">Fullscreen Display</span>
-                <p className="text-xs text-love-softPink/70">Maximize immersion across your entire display</p>
+                <span className="font-pixel-display text-[11px] text-love-cream">CRT SCANLINES</span>
+                <p className="text-xs text-love-softPink/80 mt-1">Classic 16-bit television scanline filter</p>
+              </div>
+              <input
+                type="checkbox"
+                checked={settings.display.scanlinesEnabled}
+                onChange={(e) => updateSetting('display', { scanlinesEnabled: e.target.checked })}
+                className="w-5 h-5 accent-love-pink cursor-pointer"
+              />
+            </div>
+
+            <div className="flex items-center justify-between p-3 pixel-box">
+              <div>
+                <span className="font-pixel-display text-[11px] text-love-cream">FULLSCREEN</span>
+                <p className="text-xs text-love-softPink/80 mt-1">Expand 16:9 pixel viewport</p>
               </div>
               <FantasyButton size="sm" variant="secondary" onClick={toggleFullscreen}>
-                Toggle Fullscreen
+                Toggle
               </FantasyButton>
             </div>
 
-            {/* Graphics Quality */}
             <div className="space-y-2">
-              <span className="font-cinzel text-xs text-love-cream">Graphics Fidelity</span>
+              <span className="font-pixel-display text-[10px]">EFFECT QUALITY</span>
               <div className="grid grid-cols-3 gap-2">
                 {(['low', 'medium', 'high'] as const).map((q) => (
                   <button
                     key={q}
                     onClick={() => updateSetting('display', { graphicsQuality: q })}
-                    className={`py-2 px-3 rounded font-cinzel text-xs uppercase tracking-wider font-bold border transition-all ${
+                    className={`py-2 px-3 font-pixel-display text-[10px] uppercase border-2 ${
                       settings.display.graphicsQuality === q
-                        ? 'bg-love-pink text-love-midnight border-love-pink shadow-love-glow'
-                        : 'bg-love-midnight/60 text-love-cream/70 border-love-secondaryPurple/40 hover:bg-love-darkPurple'
+                        ? 'bg-love-pink text-love-midnight border-love-cream'
+                        : 'bg-love-midnight text-love-cream/70 border-love-secondaryPurple'
                     }`}
                   >
                     {q}
@@ -185,39 +190,36 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               </div>
             </div>
 
-            {/* Particles Toggle */}
-            <div className="flex items-center justify-between p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
+            <div className="flex items-center justify-between p-3 pixel-box">
               <div>
-                <span className="font-cinzel text-sm text-love-cream font-bold">Magical Particles</span>
-                <p className="text-xs text-love-softPink/70">Ambient glowing motes and combat sparks</p>
+                <span className="font-pixel-display text-[11px] text-love-cream">PIXEL PARTICLES</span>
+                <p className="text-xs text-love-softPink/80 mt-1">Fireflies and burst sparks</p>
               </div>
               <input
                 type="checkbox"
                 checked={settings.display.particlesEnabled}
                 onChange={(e) => updateSetting('display', { particlesEnabled: e.target.checked })}
-                className="w-5 h-5 accent-love-pink cursor-pointer rounded"
+                className="w-5 h-5 accent-love-pink cursor-pointer"
               />
             </div>
 
-            {/* Screen Shake */}
-            <div className="flex items-center justify-between p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
+            <div className="flex items-center justify-between p-3 pixel-box">
               <div>
-                <span className="font-cinzel text-sm text-love-cream font-bold">Screen Shake</span>
-                <p className="text-xs text-love-softPink/70">Impact tremors during dominance bursts &amp; boss hits</p>
+                <span className="font-pixel-display text-[11px] text-love-cream">SCREEN SHAKE</span>
+                <p className="text-xs text-love-softPink/80 mt-1">Impact tremors during hits &amp; dominance</p>
               </div>
               <input
                 type="checkbox"
                 checked={settings.display.screenShake}
                 onChange={(e) => updateSetting('display', { screenShake: e.target.checked })}
-                className="w-5 h-5 accent-love-pink cursor-pointer rounded"
+                className="w-5 h-5 accent-love-pink cursor-pointer"
               />
             </div>
 
-            {/* Brightness */}
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs font-cinzel">
-                <span className="text-love-cream">Viewport Brightness</span>
-                <span className="text-love-gold font-bold">{settings.display.brightness}%</span>
+            <div className="space-y-1.5">
+              <div className="flex justify-between font-pixel-display text-[10px]">
+                <span>BRIGHTNESS</span>
+                <span className="text-love-gold">{settings.display.brightness}%</span>
               </div>
               <input
                 type="range"
@@ -231,46 +233,43 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
           </div>
         )}
 
-        {/* GAMEPLAY */}
         {activeTab === 'gameplay' && (
-          <div className="space-y-5">
-            {/* Difficulty */}
+          <div className="space-y-4">
             <div className="space-y-2">
-              <span className="font-cinzel text-xs text-love-cream">Campaign Difficulty</span>
+              <span className="font-pixel-display text-[10px]">DIFFICULTY</span>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 'easy', label: 'Story & Romance', desc: 'Lower enemy aggression' },
-                  { id: 'normal', label: 'Balanced Fate', desc: 'Standard adventure challenge' },
-                  { id: 'hard', label: 'Dominance Trial', desc: 'Fierce boss encounters' },
+                  { id: 'easy', label: 'STORY', desc: 'Reduced damage' },
+                  { id: 'normal', label: 'ARCADE', desc: 'Balanced 16-bit' },
+                  { id: 'hard', label: 'HEROIC', desc: 'Fierce enemies' },
                 ].map((diff) => (
                   <button
                     key={diff.id}
-                    onClick={() => updateSetting('gameplay', { difficulty: diff.id as any })}
-                    className={`p-3 rounded-lg font-cinzel text-left border transition-all ${
+                    onClick={() => updateSetting('gameplay', { difficulty: diff.id as 'easy' | 'normal' | 'hard' })}
+                    className={`p-3 text-left border-2 ${
                       settings.gameplay.difficulty === diff.id
-                        ? 'bg-love-pink/20 border-love-pink shadow-love-glow'
-                        : 'bg-love-midnight/50 border-love-secondaryPurple/30 hover:bg-love-darkPurple'
+                        ? 'bg-love-secondaryPurple border-love-pink'
+                        : 'bg-love-midnight border-love-secondaryPurple/40'
                     }`}
                   >
-                    <p className="text-xs font-bold text-love-cream">{diff.label}</p>
-                    <p className="text-[10px] text-love-softPink/70 mt-0.5">{diff.desc}</p>
+                    <p className="font-pixel-display text-[10px] text-love-cream">{diff.label}</p>
+                    <p className="text-[11px] text-love-softPink/80 mt-1">{diff.desc}</p>
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Dialogue Speed */}
             <div className="space-y-2">
-              <span className="font-cinzel text-xs text-love-cream">Dialogue Speed</span>
+              <span className="font-pixel-display text-[10px]">DIALOGUE TEXT SPEED</span>
               <div className="grid grid-cols-4 gap-2">
                 {(['slow', 'normal', 'fast', 'instant'] as const).map((spd) => (
                   <button
                     key={spd}
                     onClick={() => updateSetting('gameplay', { dialogueSpeed: spd })}
-                    className={`py-2 px-3 rounded font-cinzel text-xs uppercase tracking-wider font-bold border transition-all ${
+                    className={`py-2 px-2 font-pixel-display text-[10px] uppercase border-2 ${
                       settings.gameplay.dialogueSpeed === spd
-                        ? 'bg-love-pink text-love-midnight border-love-pink shadow-love-glow'
-                        : 'bg-love-midnight/60 text-love-cream/70 border-love-secondaryPurple/40 hover:bg-love-darkPurple'
+                        ? 'bg-love-pink text-love-midnight border-love-cream'
+                        : 'bg-love-midnight text-love-cream/70 border-love-secondaryPurple'
                     }`}
                   >
                     {spd}
@@ -279,54 +278,51 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               </div>
             </div>
 
-            {/* Auto-Save */}
-            <div className="flex items-center justify-between p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
+            <div className="flex items-center justify-between p-3 pixel-box">
               <div>
-                <span className="font-cinzel text-sm text-love-cream font-bold">Shrine Auto-Save</span>
-                <p className="text-xs text-love-softPink/70">Automatically record progress at ancient shrines</p>
+                <span className="font-pixel-display text-[11px] text-love-cream">SHRINE AUTO-SAVE</span>
+                <p className="text-xs text-love-softPink/80 mt-1">Save automatically at checkpoints</p>
               </div>
               <input
                 type="checkbox"
                 checked={settings.gameplay.autoSave}
                 onChange={(e) => updateSetting('gameplay', { autoSave: e.target.checked })}
-                className="w-5 h-5 accent-love-pink cursor-pointer rounded"
+                className="w-5 h-5 accent-love-pink cursor-pointer"
               />
             </div>
 
-            {/* Damage Numbers */}
-            <div className="flex items-center justify-between p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
+            <div className="flex items-center justify-between p-3 pixel-box">
               <div>
-                <span className="font-cinzel text-sm text-love-cream font-bold">Show Damage Floaters</span>
-                <p className="text-xs text-love-softPink/70">Display floating love &amp; dominance numbers on impact</p>
+                <span className="font-pixel-display text-[11px] text-love-cream">DAMAGE NUMBERS</span>
+                <p className="text-xs text-love-softPink/80 mt-1">Show retro pixel numbers on hit</p>
               </div>
               <input
                 type="checkbox"
                 checked={settings.gameplay.showDamageNumbers}
                 onChange={(e) => updateSetting('gameplay', { showDamageNumbers: e.target.checked })}
-                className="w-5 h-5 accent-love-pink cursor-pointer rounded"
+                className="w-5 h-5 accent-love-pink cursor-pointer"
               />
             </div>
           </div>
         )}
 
-        {/* CONTROLS */}
         {activeTab === 'controls' && (
-          <div className="space-y-5">
-            <p className="text-xs text-love-softPink/80">
-              Click any key slot and press your desired keyboard button to rebind.
+          <div className="space-y-4">
+            <p className="text-xs text-love-softPink/90">
+              Click any key slot and press a new key to rebind.
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-60 overflow-y-auto pr-2 custom-scrollbar">
               {[
-                { action: 'moveLeft', label: 'Move Left' },
-                { action: 'moveRight', label: 'Move Right' },
-                { action: 'jump', label: 'Jump' },
-                { action: 'attackBasic', label: 'Basic Attack' },
-                { action: 'attackStaff', label: 'Staff Love Magic' },
-                { action: 'dodge', label: 'Dodge Dash' },
-                { action: 'companionAbility', label: 'Princess Blessing' },
-                { action: 'dominanceUltimate', label: 'Dominance Ultimate' },
-                { action: 'pause', label: 'Pause / Menu' },
+                { action: 'moveLeft', label: 'MOVE LEFT' },
+                { action: 'moveRight', label: 'MOVE RIGHT' },
+                { action: 'jump', label: 'JUMP' },
+                { action: 'attackBasic', label: 'MELEE STRIKE' },
+                { action: 'attackStaff', label: 'STAFF BOLT' },
+                { action: 'dodge', label: 'DODGE DASH' },
+                { action: 'companionAbility', label: 'PRINCESS SHIELD' },
+                { action: 'dominanceUltimate', label: 'DOMINANCE ULT' },
+                { action: 'pause', label: 'PAUSE' },
               ].map(({ action, label }) => {
                 const isRebinding = rebindingAction === action;
                 const currentBinding = settings.controls.keyBindings[action as keyof KeyBindings];
@@ -334,24 +330,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                 return (
                   <div
                     key={action}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-love-midnight/50 border border-love-secondaryPurple/30"
+                    className="flex items-center justify-between p-2.5 bg-love-midnight border-2 border-love-secondaryPurple"
                   >
-                    <span className="text-xs font-cinzel text-love-cream">{label}</span>
+                    <span className="text-[10px] font-pixel-display text-love-cream">{label}</span>
                     {isRebinding ? (
                       <input
                         type="text"
                         autoFocus
                         onKeyDown={(e) => handleKeyRebind(e, action as keyof KeyBindings)}
                         onBlur={() => setRebindingAction(null)}
-                        placeholder="Press key..."
-                        className="w-24 px-2 py-1 text-xs text-center bg-love-pink text-love-midnight font-bold rounded outline-none animate-pulse"
+                        placeholder="KEY..."
+                        className="w-24 px-2 py-1 text-[10px] text-center bg-love-pink text-love-midnight font-pixel-display outline-none animate-pulse"
                       />
                     ) : (
                       <button
                         onClick={() => setRebindingAction(action as keyof KeyBindings)}
-                        className="px-2.5 py-1 text-xs font-mono rounded bg-love-darkPurple border border-love-pink/40 text-love-gold hover:border-love-pink transition-colors"
+                        className="px-2.5 py-1 text-[10px] font-pixel-display bg-love-darkPurple border border-love-gold text-love-gold hover:border-love-pink"
                       >
-                        {currentBinding.replace('Key', '')}
+                        {currentBinding.replace('Key', '').replace('Left', '')}
                       </button>
                     )}
                   </div>
@@ -359,58 +355,53 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               })}
             </div>
 
-            {/* Mobile Touch Controls Switch */}
-            <div className="flex items-center justify-between p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
+            <div className="flex items-center justify-between p-3 pixel-box">
               <div>
-                <span className="font-cinzel text-sm text-love-cream font-bold">On-Screen Virtual Controls</span>
-                <p className="text-xs text-love-softPink/70">Show touch joystick &amp; spell buttons on screen</p>
+                <span className="font-pixel-display text-[11px] text-love-cream">VIRTUAL D-PAD &amp; BUTTONS</span>
+                <p className="text-xs text-love-softPink/80 mt-1">Show SNES-style touch controls in gameplay</p>
               </div>
               <input
                 type="checkbox"
                 checked={settings.controls.touchControlsEnabled}
                 onChange={(e) => updateSetting('controls', { touchControlsEnabled: e.target.checked })}
-                className="w-5 h-5 accent-love-pink cursor-pointer rounded"
+                className="w-5 h-5 accent-love-pink cursor-pointer"
               />
             </div>
           </div>
         )}
 
-        {/* ACCESSIBILITY */}
         {activeTab === 'accessibility' && (
-          <div className="space-y-5">
-            {/* Reduce Motion */}
-            <div className="flex items-center justify-between p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between p-3 pixel-box">
               <div>
-                <span className="font-cinzel text-sm text-love-cream font-bold">Reduce Motion</span>
-                <p className="text-xs text-love-softPink/70">Disables parallax drift and camera shakes</p>
+                <span className="font-pixel-display text-[11px] text-love-cream">REDUCE MOTION</span>
+                <p className="text-xs text-love-softPink/80 mt-1">Disable animations and screen shake</p>
               </div>
               <input
                 type="checkbox"
                 checked={settings.accessibility.reduceMotion}
                 onChange={(e) => updateSetting('accessibility', { reduceMotion: e.target.checked })}
-                className="w-5 h-5 accent-love-pink cursor-pointer rounded"
+                className="w-5 h-5 accent-love-pink cursor-pointer"
               />
             </div>
 
-            {/* High Contrast */}
-            <div className="flex items-center justify-between p-3 rounded-lg bg-love-midnight/40 border border-love-secondaryPurple/20">
+            <div className="flex items-center justify-between p-3 pixel-box">
               <div>
-                <span className="font-cinzel text-sm text-love-cream font-bold">High Contrast Interface</span>
-                <p className="text-xs text-love-softPink/70">Heightens text visibility and darkens transparent panels</p>
+                <span className="font-pixel-display text-[11px] text-love-cream">HIGH CONTRAST</span>
+                <p className="text-xs text-love-softPink/80 mt-1">Maximize text and border legibility</p>
               </div>
               <input
                 type="checkbox"
                 checked={settings.accessibility.highContrast}
                 onChange={(e) => updateSetting('accessibility', { highContrast: e.target.checked })}
-                className="w-5 h-5 accent-love-pink cursor-pointer rounded"
+                className="w-5 h-5 accent-love-pink cursor-pointer"
               />
             </div>
 
-            {/* UI Scaling */}
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs font-cinzel">
-                <span className="text-love-cream">UI Scale</span>
-                <span className="text-love-gold font-bold">{settings.accessibility.uiScale}%</span>
+            <div className="space-y-1.5">
+              <div className="flex justify-between font-pixel-display text-[10px]">
+                <span>UI SCALE</span>
+                <span className="text-love-gold">{settings.accessibility.uiScale}%</span>
               </div>
               <input
                 type="range"
@@ -422,18 +413,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               />
             </div>
 
-            {/* Text Size */}
             <div className="space-y-2">
-              <span className="font-cinzel text-xs text-love-cream">Dialogue Font Size</span>
+              <span className="font-pixel-display text-[10px]">DIALOGUE TEXT SIZE</span>
               <div className="grid grid-cols-3 gap-2">
                 {(['small', 'medium', 'large'] as const).map((sz) => (
                   <button
                     key={sz}
                     onClick={() => updateSetting('accessibility', { textSize: sz })}
-                    className={`py-2 px-3 rounded font-cinzel text-xs uppercase tracking-wider font-bold border transition-all ${
+                    className={`py-2 px-3 font-pixel-display text-[10px] uppercase border-2 ${
                       settings.accessibility.textSize === sz
-                        ? 'bg-love-pink text-love-midnight border-love-pink shadow-love-glow'
-                        : 'bg-love-midnight/60 text-love-cream/70 border-love-secondaryPurple/40 hover:bg-love-darkPurple'
+                        ? 'bg-love-pink text-love-midnight border-love-cream'
+                        : 'bg-love-midnight text-love-cream/70 border-love-secondaryPurple'
                     }`}
                   >
                     {sz}
@@ -446,17 +436,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
       </div>
 
       {/* Footer Actions */}
-      <div className="pt-6 mt-6 border-t border-love-secondaryPurple/30 flex items-center justify-between">
+      <div className="pt-5 mt-5 border-t-2 border-love-secondaryPurple/60 flex items-center justify-between">
         <button
           onClick={resetToDefaults}
-          className="flex items-center gap-1.5 text-xs font-cinzel text-love-softPink/70 hover:text-love-cream transition-colors"
+          className="flex items-center gap-1.5 text-[10px] font-pixel-display text-love-softPink/80 hover:text-love-cream"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset Defaults</span>
+          <span>DEFAULTS</span>
         </button>
 
         <FantasyButton size="sm" variant="primary" onClick={onClose}>
-          Confirm &amp; Return
+          SAVE &amp; CLOSE
         </FantasyButton>
       </div>
     </ModalWrapper>

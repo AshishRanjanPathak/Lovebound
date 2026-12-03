@@ -10,13 +10,14 @@ interface GameOverModalProps {
 }
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({ isOpen }) => {
-  const { currentCheckpointName, resetSession, saveCurrentProgress } = useGameStore();
+  const { currentCheckpointName, resetSession, saveCurrentProgress, setPaused } = useGameStore();
   const { closeOverlay, setView } = useUIStore();
   const [confirmHome, setConfirmHome] = useState(false);
 
   if (!isOpen) return null;
 
   const handleRestart = () => {
+    setPaused(false);
     gameEventBus.emit('UI:RESTART_CHECKPOINT', undefined);
     closeOverlay();
   };
@@ -28,39 +29,34 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ isOpen }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md select-none animate-in fade-in duration-500">
-      <div className="relative w-full max-w-lg bg-gradient-to-b from-[#1f0d14] via-love-midnight to-black border-2 border-red-500/50 rounded-2xl p-6 sm:p-8 text-center space-y-6 shadow-[0_0_50px_rgba(239,68,68,0.3)]">
-        {/* Heart Broken Icon */}
-        <div className="w-16 h-16 mx-auto rounded-full bg-red-950/60 border border-red-500/60 flex items-center justify-center">
-          <HeartCrack className="w-8 h-8 text-red-400 animate-pulse" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 select-none">
+      <div className="relative w-full max-w-lg bg-[#1a0b12] border-4 border-red-500 shadow-[6px_6px_0_#000] p-6 sm:p-8 text-center space-y-5">
+        <div className="w-14 h-14 mx-auto bg-red-950 border-2 border-red-400 flex items-center justify-center">
+          <HeartCrack className="w-7 h-7 text-red-400 animate-pulse" />
         </div>
 
         <div>
-          <h2 className="font-cinzel text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-rose-200 to-red-500 tracking-widest">
-            FATE SEVERED
+          <h2 className="font-pixel-display text-2xl text-red-400 drop-shadow-[3px_3px_0_#000]">
+            GAME OVER
           </h2>
-          <p className="font-cinzel text-xs text-red-300 uppercase tracking-widest mt-1">
-            The heroine was separated from her beloved princess
+          <p className="font-pixel-ui text-xs text-red-200 uppercase mt-2">
+            THE BOND WAS SHATTERED...
           </p>
         </div>
 
-        <p className="text-xs text-love-cream/80 max-w-sm mx-auto">
-          Whispers of manipulation clouded your vision, but true love cannot remain extinguished for long.
-        </p>
-
-        <div className="p-3 rounded-lg bg-love-midnight/80 border border-red-900/50 text-[11px] text-red-300">
-          Last Checkpoint: <strong className="text-white">{currentCheckpointName}</strong>
+        <div className="p-3 bg-love-midnight border-2 border-red-800 text-xs text-red-200">
+          SHRINE: <strong className="text-white">{currentCheckpointName}</strong>
         </div>
 
         {confirmHome ? (
-          <div className="p-3 rounded-lg bg-red-950/80 border border-red-500/60 text-xs space-y-2">
-            <p className="text-red-200">Return to main menu? Progress up to the last shrine will be kept.</p>
-            <div className="flex justify-center gap-2">
+          <div className="p-3 bg-red-950 border-2 border-red-400 text-xs space-y-3">
+            <p className="text-red-100">Return to title screen? Progress up to the last shrine is saved.</p>
+            <div className="flex justify-center gap-3">
               <FantasyButton size="sm" variant="secondary" onClick={() => setConfirmHome(false)}>
                 Cancel
               </FantasyButton>
               <FantasyButton size="sm" variant="danger" onClick={handleReturnHome}>
-                Confirm Exit
+                Quit to Title
               </FantasyButton>
             </div>
           </div>
@@ -72,7 +68,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ isOpen }) => {
               icon={<RotateCcw className="w-4 h-4" />}
               onClick={handleRestart}
             >
-              Restart Checkpoint
+              RETRY SHRINE
             </FantasyButton>
 
             <FantasyButton
@@ -81,7 +77,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({ isOpen }) => {
               icon={<Home className="w-4 h-4" />}
               onClick={() => setConfirmHome(true)}
             >
-              Main Menu
+              TITLE SCREEN
             </FantasyButton>
           </div>
         )}

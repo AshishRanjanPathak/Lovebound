@@ -16,6 +16,7 @@ interface SaveSlotModalProps {
 export const SaveSlotModal: React.FC<SaveSlotModalProps> = ({
   isOpen,
   onClose,
+  mode = 'select',
 }) => {
   const [slots, setSlots] = useState<SaveSlotMetadata[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -37,6 +38,8 @@ export const SaveSlotModal: React.FC<SaveSlotModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
+      setConfirmDeleteSlot(null);
+      setConfirmOverwriteSlot(null);
       loadSlots();
     }
   }, [isOpen]);
@@ -50,10 +53,10 @@ export const SaveSlotModal: React.FC<SaveSlotModalProps> = ({
 
   const handleSelectSlot = async (slot: SaveSlotMetadata) => {
     if (!slot.exists) {
-      // Create new game directly
       await startNewGame(slot.slotId);
+    } else if (mode === 'new-game') {
+      setConfirmOverwriteSlot(slot.slotId);
     } else {
-      // Load existing save
       const fullSave = await saveService.getSave(slot.slotId);
       if (fullSave) {
         initializeSession(slot.slotId, fullSave);
@@ -80,43 +83,45 @@ export const SaveSlotModal: React.FC<SaveSlotModalProps> = ({
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
-      title="Save Data Archives"
-      subtitle="Select a Chronicle of Astraea &amp; Elinore"
+      title={mode === 'new-game' ? 'SELECT MEMORY SLOT' : 'LOAD MEMORY ARCHIVE'}
+      subtitle="3 Battery-Backed 16-Bit Save Slots (IndexedDB)"
       maxWidth="max-w-4xl"
     >
-      {/* Overwrite Confirmation Dialog */}
       {confirmOverwriteSlot !== null && (
-        <div className="p-4 mb-4 rounded-lg bg-red-950/70 border border-red-500/70 text-red-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="p-4 mb-4 bg-red-950 border-2 border-red-400 text-red-100 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-6 h-6 text-red-400 shrink-0" />
+            <AlertTriangle className="w-5 h-5 text-red-300 shrink-0" />
             <div>
-              <p className="font-cinzel font-bold text-sm">Overwrite Slot {confirmOverwriteSlot}?</p>
-              <p className="text-xs text-red-300">Existing game progress in this slot will be permanently replaced.</p>
+              <p className="font-pixel-display text-xs">OVERWRITE SLOT {confirmOverwriteSlot}?</p>
+              <p className="text-xs text-red-200 mt-1">Existing save data in this slot will be erased.</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <FantasyButton size="sm" variant="secondary" onClick={() => setConfirmOverwriteSlot(null)}>
               Cancel
             </FantasyButton>
-            <FantasyButton size="sm" variant="danger" onClick={() => {
-              const id = confirmOverwriteSlot;
-              setConfirmOverwriteSlot(null);
-              startNewGame(id);
-            }}>
+            <FantasyButton
+              size="sm"
+              variant="danger"
+              onClick={() => {
+                const id = confirmOverwriteSlot;
+                setConfirmOverwriteSlot(null);
+                startNewGame(id);
+              }}
+            >
               Overwrite
             </FantasyButton>
           </div>
         </div>
       )}
 
-      {/* Delete Confirmation Dialog */}
       {confirmDeleteSlot !== null && (
-        <div className="p-4 mb-4 rounded-lg bg-red-950/70 border border-red-500/70 text-red-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="p-4 mb-4 bg-red-950 border-2 border-red-400 text-red-100 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Trash2 className="w-6 h-6 text-red-400 shrink-0" />
+            <Trash2 className="w-5 h-5 text-red-300 shrink-0" />
             <div>
-              <p className="font-cinzel font-bold text-sm">Erase Chronicle in Slot {confirmDeleteSlot}?</p>
-              <p className="text-xs text-red-300">This action cannot be undone. All saved memories will be lost.</p>
+              <p className="font-pixel-display text-xs">DELETE SLOT {confirmDeleteSlot}?</p>
+              <p className="text-xs text-red-200 mt-1">All progress in this slot will be permanently lost.</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -124,7 +129,7 @@ export const SaveSlotModal: React.FC<SaveSlotModalProps> = ({
               Cancel
             </FantasyButton>
             <FantasyButton size="sm" variant="danger" onClick={() => handleDelete(confirmDeleteSlot)}>
-              Erase Save
+              Delete
             </FantasyButton>
           </div>
         </div>
@@ -132,111 +137,100 @@ export const SaveSlotModal: React.FC<SaveSlotModalProps> = ({
 
       {isLoading ? (
         <div className="py-16 text-center">
-          <p className="font-cinzel text-love-softPink animate-pulse">Consulting the Kingdom Chronicles...</p>
+          <p className="font-pixel-display text-xs text-love-pink animate-pulse">READING SAVE SRAM...</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {slots.map((slot) => {
-            return (
-              <div
-                key={slot.slotId}
-                className={`relative flex flex-col justify-between p-5 rounded-xl border transition-all duration-200 ${
-                  slot.exists
-                    ? 'bg-love-darkPurple/60 border-love-pink/40 hover:border-love-pink hover:shadow-card-active'
-                    : 'bg-love-midnight/50 border-love-secondaryPurple/40 hover:border-love-softPink/60'
-                }`}
-              >
-                {/* Slot Tag */}
-                <div className="flex items-center justify-between pb-3 border-b border-love-secondaryPurple/30">
-                  <span className="font-cinzel text-xs font-bold tracking-widest text-love-gold uppercase">
-                    Slot {slot.slotId}
-                  </span>
-                  <span
-                    className={`text-[10px] font-cinzel px-2 py-0.5 rounded-full ${
-                      slot.exists
-                        ? 'bg-love-pink/20 text-love-softPink border border-love-pink/30'
-                        : 'bg-white/5 text-love-cream/50'
-                    }`}
-                  >
-                    {slot.exists ? 'Active Save' : 'Empty Scroll'}
-                  </span>
+          {slots.map((slot) => (
+            <div
+              key={slot.slotId}
+              className={`relative flex flex-col justify-between p-4 transition-all ${
+                slot.exists ? 'pixel-box-pink' : 'pixel-box opacity-85'
+              }`}
+            >
+              <div className="flex items-center justify-between pb-2.5 border-b-2 border-love-secondaryPurple/60">
+                <span className="font-pixel-display text-[11px] text-love-gold">
+                  SLOT 0{slot.slotId}
+                </span>
+                <span
+                  className={`text-[9px] font-pixel-ui px-2 py-0.5 border ${
+                    slot.exists
+                      ? 'bg-love-pink text-love-midnight border-love-pink font-bold'
+                      : 'bg-love-midnight text-love-cream/60 border-love-secondaryPurple'
+                  }`}
+                >
+                  {slot.exists ? 'SAVED' : 'EMPTY'}
+                </span>
+              </div>
+
+              {slot.exists ? (
+                <div className="py-4 space-y-2.5 text-xs">
+                  <div>
+                    <h3 className="font-pixel-display text-xs text-love-cream truncate">
+                      {slot.heroineName} LV.{slot.heroineLevel}
+                    </h3>
+                    <p className="text-[10px] text-love-gold truncate mt-1">
+                      {slot.chapter}
+                    </p>
+                  </div>
+
+                  <div className="space-y-1.5 text-[11px] text-love-cream/90">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-3.5 h-3.5 text-love-pink shrink-0" />
+                      <span className="truncate">{slot.checkpointName}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-3.5 h-3.5 text-love-softPink shrink-0" />
+                      <span>{formatPlaytime(slot.playtimeSeconds)}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Trophy className="w-3.5 h-3.5 text-love-gold shrink-0" />
+                      <span>{slot.completionPercentage}% CLEAR</span>
+                    </div>
+                  </div>
                 </div>
+              ) : (
+                <div className="py-8 flex flex-col items-center justify-center text-center">
+                  <PlusCircle className="w-9 h-9 text-love-softPink/40 mb-2" />
+                  <p className="font-pixel-display text-[10px] text-love-cream/70">NO DATA</p>
+                  <p className="text-[10px] text-love-softPink/50 mt-1">Start a 16-bit quest</p>
+                </div>
+              )}
 
-                {/* Slot Content */}
+              <div className="pt-3 border-t-2 border-love-secondaryPurple/60 flex items-center gap-2">
                 {slot.exists ? (
-                  <div className="py-4 space-y-3">
-                    <div>
-                      <h3 className="font-cinzel text-base font-bold text-love-cream truncate">
-                        {slot.heroineName} &bull; Lv. {slot.heroineLevel}
-                      </h3>
-                      <p className="font-cinzel text-[11px] text-love-gold/80 truncate">
-                        {slot.chapter}
-                      </p>
-                    </div>
-
-                    <div className="space-y-1.5 text-xs text-love-cream/80">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="w-3.5 h-3.5 text-love-pink shrink-0" />
-                        <span className="truncate">{slot.checkpointName}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-3.5 h-3.5 text-love-softPink shrink-0" />
-                        <span>{formatPlaytime(slot.playtimeSeconds)}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Trophy className="w-3.5 h-3.5 text-love-gold shrink-0" />
-                        <span>{slot.completionPercentage}% Complete</span>
-                      </div>
-                    </div>
-
-                    <div className="text-[10px] text-love-softPink/60 pt-1">
-                      Last Saved: {new Date(slot.lastPlayed).toLocaleDateString()}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="py-8 flex flex-col items-center justify-center text-center">
-                    <PlusCircle className="w-10 h-10 text-love-softPink/30 mb-2" />
-                    <p className="font-cinzel text-xs text-love-cream/60">No Chronicle Inscribed</p>
-                    <p className="text-[11px] text-love-softPink/40 mt-1">Begin a new love adventure</p>
-                  </div>
-                )}
-
-                {/* Slot Actions */}
-                <div className="pt-3 border-t border-love-secondaryPurple/30 flex items-center gap-2">
-                  {slot.exists ? (
-                    <>
-                      <FantasyButton
-                        size="sm"
-                        variant="primary"
-                        fullWidth
-                        icon={<Play className="w-3.5 h-3.5 fill-current" />}
-                        onClick={() => handleSelectSlot(slot)}
-                      >
-                        Resume
-                      </FantasyButton>
-                      <button
-                        onClick={() => setConfirmDeleteSlot(slot.slotId)}
-                        className="p-2 rounded text-love-softPink/60 hover:text-red-400 hover:bg-red-950/40 transition-colors"
-                        title="Erase Slot"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </>
-                  ) : (
+                  <>
                     <FantasyButton
                       size="sm"
-                      variant="gold"
+                      variant={mode === 'new-game' ? 'gold' : 'primary'}
                       fullWidth
-                      icon={<PlusCircle className="w-3.5 h-3.5" />}
+                      icon={<Play className="w-3 h-3 fill-current" />}
                       onClick={() => handleSelectSlot(slot)}
                     >
-                      New Game
+                      {mode === 'new-game' ? 'New Here' : 'Load'}
                     </FantasyButton>
-                  )}
-                </div>
+                    <button
+                      onClick={() => setConfirmDeleteSlot(slot.slotId)}
+                      className="p-2 bg-love-midnight border-2 border-red-400/60 text-red-300 hover:bg-red-500 hover:text-love-midnight transition-colors"
+                      title="Delete Save"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </>
+                ) : (
+                  <FantasyButton
+                    size="sm"
+                    variant="gold"
+                    fullWidth
+                    icon={<PlusCircle className="w-3 h-3" />}
+                    onClick={() => handleSelectSlot(slot)}
+                  >
+                    New Game
+                  </FantasyButton>
+                )}
               </div>
-            );
-          })}
+            </div>
+          ))}
         </div>
       )}
     </ModalWrapper>

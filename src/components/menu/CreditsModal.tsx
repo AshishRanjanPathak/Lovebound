@@ -12,73 +12,70 @@ export const CreditsModal: React.FC<CreditsModalProps> = ({ isOpen, onClose }) =
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
-      title="Kingdom Chronicles &amp; Credits"
-      subtitle="Creators of the LOVEBOUND Adventure"
+      title="STAFF ROLL &amp; CREDITS"
+      subtitle="LOVEBOUND 16-Bit Edition"
       maxWidth="max-w-3xl"
     >
-      <div className="space-y-6 text-center py-4">
-        {/* Title tribute */}
+      <div className="space-y-5 text-center py-2">
         <div>
-          <h3 className="font-cinzel text-xl font-black text-transparent bg-clip-text bg-gradient-to-r from-love-softPink via-love-pink to-love-violet">
+          <h3 className="font-pixel-display text-lg text-love-pink drop-shadow-[2px_2px_0_#5125A8]">
             LOVEBOUND
           </h3>
-          <p className="font-cinzel text-xs text-love-gold uppercase tracking-widest mt-1">
-            An Anime Fantasy Action-Adventure
+          <p className="font-pixel-ui text-xs text-love-gold uppercase tracking-widest mt-1">
+            16-Bit Side-Scrolling Fantasy Action-Adventure
           </p>
         </div>
 
-        {/* Roles Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
-          <div className="p-4 rounded-xl bg-love-midnight/50 border border-love-secondaryPurple/30">
-            <div className="flex items-center gap-2 text-love-pink font-cinzel text-xs font-bold uppercase mb-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left text-xs">
+          <div className="p-4 pixel-box">
+            <div className="flex items-center gap-2 text-love-pink font-pixel-display text-[10px] uppercase mb-1.5">
               <Heart className="w-3.5 h-3.5" />
-              <span>Story &amp; Creative Direction</span>
+              <span>STORY &amp; WORLD</span>
             </div>
-            <p className="font-cinzel text-sm font-semibold text-love-cream">The LOVEBOUND Guild</p>
-            <p className="text-xs text-love-softPink/70 mt-1">
-              A tale of unyielding devotion between Astraea and Princess Elinore against the manipulative bosses HATA, BUNNY, and RISHI.
+            <p className="font-pixel-ui text-xs text-love-cream font-bold">The LOVEBOUND Guild</p>
+            <p className="text-[11px] text-love-softPink/80 mt-1">
+              Astraea and Princess Elinore confronting HATA, BUNNY, and RISHI across three enchanted realms.
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-love-midnight/50 border border-love-secondaryPurple/30">
-            <div className="flex items-center gap-2 text-love-gold font-cinzel text-xs font-bold uppercase mb-1">
+          <div className="p-4 pixel-box">
+            <div className="flex items-center gap-2 text-love-gold font-pixel-display text-[10px] uppercase mb-1.5">
               <Code className="w-3.5 h-3.5" />
-              <span>Game Architecture &amp; Engineering</span>
+              <span>16-BIT ENGINE</span>
             </div>
-            <p className="font-cinzel text-sm font-semibold text-love-cream">Frontend &amp; Engine Core</p>
-            <p className="text-xs text-love-softPink/70 mt-1">
-              Powered by React, TypeScript, Phaser 3, Zustand, Tailwind CSS, and IndexedDB.
+            <p className="font-pixel-ui text-xs text-love-cream font-bold">React + Phaser 3 (480x270)</p>
+            <p className="text-[11px] text-love-softPink/80 mt-1">
+              Nearest-neighbor pixel scaling, Zustand stores, Tailwind CSS, and IndexedDB battery saves.
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-love-midnight/50 border border-love-secondaryPurple/30">
-            <div className="flex items-center gap-2 text-love-violet font-cinzel text-xs font-bold uppercase mb-1">
+          <div className="p-4 pixel-box">
+            <div className="flex items-center gap-2 text-love-violet font-pixel-display text-[10px] uppercase mb-1.5">
               <Palette className="w-3.5 h-3.5" />
-              <span>Visual &amp; UI/UX Design System</span>
+              <span>PIXEL GRAPHICS</span>
             </div>
-            <p className="font-cinzel text-sm font-semibold text-love-cream">Anime Fantasy Studio</p>
-            <p className="text-xs text-love-softPink/70 mt-1">
-              Midnight Navy, Love Magic Pink, Dominance Violet, and Gilded Warm Gold design tokens.
+            <p className="font-pixel-ui text-xs text-love-cream font-bold">16-Bit Indexed Sprites</p>
+            <p className="text-[11px] text-love-softPink/80 mt-1">
+              Custom multi-frame spritesheets, CRT scanlines, and stepped RPG window frames.
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-love-midnight/50 border border-love-secondaryPurple/30">
-            <div className="flex items-center gap-2 text-love-softPink font-cinzel text-xs font-bold uppercase mb-1">
+          <div className="p-4 pixel-box">
+            <div className="flex items-center gap-2 text-love-softPink font-pixel-display text-[10px] uppercase mb-1.5">
               <Music className="w-3.5 h-3.5" />
-              <span>Audio Synthesis &amp; Soundscapes</span>
+              <span>CHIPTUNE SOUND</span>
             </div>
-            <p className="font-cinzel text-sm font-semibold text-love-cream">Ethereal Sound Engine</p>
-            <p className="text-xs text-love-softPink/70 mt-1">
-              Web Audio procedural synthesis, ambient crystal pads, and resonant bass impacts.
+            <p className="font-pixel-ui text-xs text-love-cream font-bold">Web Audio 16-Bit Synth</p>
+            <p className="text-[11px] text-love-softPink/80 mt-1">
+              Square, triangle, and sawtooth chiptune sequencer for themes and combat SFX.
             </p>
           </div>
         </div>
 
-        {/* Dev Note */}
-        <div className="p-4 rounded-xl bg-love-darkPurple/50 border border-love-pink/30 flex items-center justify-center gap-3">
-          <Sparkles className="w-5 h-5 text-love-gold shrink-0 animate-spin" />
-          <p className="text-xs text-love-cream/90 font-cinzel">
-            Dedicated to crafting unforgettable anime indie gameplay experiences.
+        <div className="p-3 pixel-box-gold flex items-center justify-center gap-2.5">
+          <Sparkles className="w-4 h-4 text-love-gold shrink-0" />
+          <p className="text-[11px] text-love-cream font-pixel-ui">
+            THANK YOU FOR PLAYING LOVEBOUND!
           </p>
         </div>
       </div>

@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
     graphicsQuality: 'high',
     particlesEnabled: true,
     screenShake: true,
+    scanlinesEnabled: true,
     brightness: 100, // 100% normal
   },
   gameplay: {

@@ -1,15 +1,13 @@
 import React, { useEffect, useRef } from 'react';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 
-interface Particle {
+interface PixelMote {
   x: number;
   y: number;
-  radius: number;
+  size: number;
   color: string;
   speedY: number;
-  speedX: number;
-  alpha: number;
-  pulseSpeed: number;
+  phase: number;
 }
 
 export const ParticleBackground: React.FC = () => {
@@ -23,62 +21,50 @@ export const ParticleBackground: React.FC = () => {
 
     const canvas = canvasRef.current;
     if (!canvas) return;
-
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     let animId: number;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    const scale = 3; // Crisp 16-bit scaled pixel grid
+    let width = (canvas.width = Math.ceil(window.innerWidth / scale));
+    let height = (canvas.height = Math.ceil(window.innerHeight / scale));
 
     const handleResize = () => {
       if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = canvas.width = Math.ceil(window.innerWidth / scale);
+      height = canvas.height = Math.ceil(window.innerHeight / scale);
     };
-
     window.addEventListener('resize', handleResize);
 
-    const colors = ['#FF79B7', '#F49AC2', '#8B5CF6', '#E9C77B'];
-    const particleCount = Math.min(40, Math.floor((width * height) / 30000));
-    const particles: Particle[] = [];
+    const colors = ['#FF79B7', '#F49AC2', '#8B5CF6', '#E9C77B', '#FFF4EB'];
+    const count = Math.min(48, Math.floor((width * height) / 1400));
+    const motes: PixelMote[] = [];
 
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: Math.random() * 2.5 + 1,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        speedY: -(Math.random() * 0.4 + 0.15),
-        speedX: (Math.random() - 0.5) * 0.3,
-        alpha: Math.random() * 0.7 + 0.2,
-        pulseSpeed: Math.random() * 0.02 + 0.01,
+    for (let i = 0; i < count; i++) {
+      motes.push({
+        x: Math.floor(Math.random() * width),
+        y: Math.floor(Math.random() * height),
+        size: i % 5 === 0 ? 2 : 1,
+        color: colors[i % colors.length],
+        speedY: -(Math.random() * 0.25 + 0.08),
+        phase: Math.random() * Math.PI * 2,
       });
     }
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
+      const t = Date.now() * 0.004;
 
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.y += p.speedY;
-        p.x += p.speedX;
-        p.alpha += Math.sin(Date.now() * p.pulseSpeed) * 0.005;
+      for (const m of motes) {
+        m.y += m.speedY;
+        if (m.y < -2) m.y = height + 2;
 
-        // Wrap around
-        if (p.y < -10) p.y = height + 10;
-        if (p.x < -10) p.x = width + 10;
-        if (p.x > width + 10) p.x = -10;
+        // Stepped 16-bit blink
+        const visible = Math.sin(t + m.phase) > -0.6;
+        if (!visible) continue;
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = Math.max(0.1, Math.min(0.8, p.alpha));
-        ctx.shadowBlur = p.radius * 4;
-        ctx.shadowColor = p.color;
-        ctx.fill();
-        ctx.restore();
+        ctx.fillStyle = m.color;
+        ctx.fillRect(Math.floor(m.x), Math.floor(m.y), m.size, m.size);
       }
 
       animId = requestAnimationFrame(render);
@@ -99,7 +85,8 @@ export const ParticleBackground: React.FC = () => {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-0 opacity-75"
+      className="pointer-events-none fixed inset-0 z-0 w-full h-full opacity-80"
+      style={{ imageRendering: 'pixelated' }}
     />
   );
 };
