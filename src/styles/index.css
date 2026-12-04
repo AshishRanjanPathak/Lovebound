@@ -65,16 +65,74 @@ canvas {
   background: linear-gradient(180deg, #2b1b38 0%, #101323 100%);
 }
 
-/* Optional CRT Scanlines Overlay */
+/* Optional CRT Scanlines & Arcade Monitor Vignette */
 .crt-scanlines {
   background: linear-gradient(
     to bottom,
     rgba(255, 255, 255, 0) 0%,
     rgba(255, 255, 255, 0) 50%,
-    rgba(0, 0, 0, 0.28) 50%,
-    rgba(0, 0, 0, 0.28) 100%
+    rgba(0, 0, 0, 0.22) 50%,
+    rgba(0, 0, 0, 0.22) 100%
   );
   background-size: 100% 4px;
+}
+
+.crt-vignette {
+  box-shadow:
+    inset 0 0 85px rgba(0, 0, 0, 0.78),
+    inset 0 0 18px rgba(0, 0, 0, 0.92);
+}
+
+/* Mustache-Protocol Inspired Beveled Primary Arcade CTA */
+.arcade-cta {
+  background: linear-gradient(180deg, #ff8ac4 0%, #e14594 55%, #7e256d 100%);
+  border: 2px solid #101323;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 244, 235, 0.65),
+    inset 0 -3px 0 rgba(16, 19, 35, 0.45),
+    0 4px 0 #101323,
+    0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.arcade-cta:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffa6d3 0%, #ff5cab 55%, #9c2f87 100%);
+  transform: translateY(-1px);
+}
+
+.arcade-cta:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 244, 235, 0.45),
+    0 2px 0 #101323;
+}
+
+/* Floating Bottom Keybindings Pill Bar */
+.keybindings-bar {
+  background: rgba(10, 15, 30, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(233, 199, 123, 0.35);
+  border-radius: 24px;
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.key-badge {
+  min-width: 20px;
+  height: 19px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff4eb;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.38);
+  border-radius: 4px;
 }
 
 /* Custom Pixel Scrollbar */

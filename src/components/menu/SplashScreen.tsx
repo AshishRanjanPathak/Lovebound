@@ -29,7 +29,7 @@ export const SplashScreen: React.FC = () => {
         }
         return prev + 5;
       });
-    }, 55);
+    }, 50);
 
     return () => clearInterval(interval);
   }, []);
@@ -54,14 +54,22 @@ export const SplashScreen: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
-  const segments = 16;
-  const activeSegments = Math.floor((progress / 100) * segments);
-
   return (
     <div
       onClick={isLoaded ? handleProceed : undefined}
-      className="relative w-full h-full flex flex-col items-center justify-center pixel-dither-bg select-none overflow-hidden cursor-pointer"
+      className="relative w-full h-full flex flex-col justify-end select-none overflow-hidden cursor-pointer bg-love-midnight"
     >
+      {/* Full-Bleed 16-Bit Cliff Heroine Diorama */}
+      <div className="absolute inset-0 z-0">
+        <MissingAssetPlaceholder
+          assetId="branding-bg-splash"
+          type="background"
+          className="w-full h-full"
+        />
+        {/* Cinematic bottom gradient scrim for clean readable caption */}
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
+      </div>
+
       {/* Skip button for returning visitors */}
       {hasVisited && (
         <button
@@ -69,55 +77,51 @@ export const SplashScreen: React.FC = () => {
             e.stopPropagation();
             handleProceed();
           }}
-          className="absolute top-6 right-6 z-20 flex items-center gap-1.5 px-3 py-1.5 pixel-box text-[10px] font-pixel-display text-love-gold hover:text-white"
+          className="absolute top-5 right-5 z-20 flex items-center gap-1.5 px-3 py-1.5 pixel-box text-[10px] font-pixel-display text-love-gold hover:text-white"
         >
           <FastForward className="w-3.5 h-3.5" />
           <span>SKIP</span>
         </button>
       )}
 
-      {/* Main 16-bit Emblem */}
-      <div className="relative z-10 flex flex-col items-center max-w-lg px-6">
-        <MissingAssetPlaceholder assetId="branding-logo-main" type="logo" className="mb-8" />
+      {/* Bottom Cinematic Bar (Quote centered + Sleek Progress bottom-right) */}
+      <div className="relative z-10 w-full px-6 sm:px-10 pb-6 sm:pb-8 flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4">
+        <div className="hidden sm:block w-44" />
 
-        {/* 16-Bit Segmented Cartridge Loader */}
-        <div className="w-64 sm:w-80 flex flex-col items-center gap-2">
-          <div className="w-full p-1 bg-love-midnight border-2 border-love-cream grid grid-cols-16 gap-[2px] shadow-[4px_4px_0_#101323]">
-            {Array.from({ length: segments }).map((_, i) => (
-              <div
-                key={i}
-                className={`h-3 ${
-                  i < activeSegments
-                    ? i % 2 === 0
-                      ? 'bg-love-pink'
-                      : 'bg-love-gold'
-                    : 'bg-love-darkPurple'
-                }`}
-              />
-            ))}
-          </div>
+        {/* Atmospheric Quote & Press Start */}
+        <div className="flex-1 flex flex-col items-center text-center max-w-2xl">
+          <p className="font-sans text-sm sm:text-base font-medium tracking-wide text-love-cream drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+            Two hearts bound by starlight &mdash; no shadow or gremlin can tear them apart.
+          </p>
 
-          <div className="flex items-center justify-between w-full text-[10px] font-pixel-display text-love-cream">
-            <span>{isLoaded ? 'CART READY!' : 'LOADING ROM...'}</span>
-            <span className="text-love-gold">{progress}%</span>
+          <div className="mt-3 h-9 flex items-center justify-center">
+            {isLoaded && (
+              <div className="px-4 py-1.5 arcade-cta text-love-cream font-pixel-display text-[10px] sm:text-xs tracking-widest uppercase animate-pulse">
+                &#9654; PRESS START / CLICK &#9664;
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Classic Blinking PRESS START */}
-        <div className="h-12 mt-6 flex items-center justify-center">
-          {isLoaded && (
-            <div className="px-4 py-2 pixel-box-gold text-love-gold font-pixel-display text-xs sm:text-sm tracking-widest uppercase animate-pulse-glow">
-              &#9654; PRESS START / CLICK &#9664;
-            </div>
-          )}
+        {/* Sleek Bottom-Right Cart Loader */}
+        <div className="w-44 flex flex-col items-center sm:items-end gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <span className="inline-block w-2.5 h-2.5 bg-love-pink border border-love-cream" />
+            <span className="font-pixel-display text-[8px] text-love-gold tracking-widest">
+              {isLoaded ? 'READY!' : 'LOADING'}
+            </span>
+          </div>
+          <div className="w-full h-1.5 bg-black/75 border border-love-cream/50 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-love-pink to-love-gold transition-all duration-75"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="flex justify-between w-full font-pixel-ui text-[9px] text-love-cream/75">
+            <span>LOVEBOUND</span>
+            <span>{progress}%</span>
+          </div>
         </div>
-      </div>
-
-      {/* Footer */}
-      <div className="absolute bottom-4 text-center z-10">
-        <p className="font-pixel-ui text-[11px] text-love-softPink/70 tracking-wider">
-          LOVEBOUND 16-BIT &bull; VER 0.2.0-RETRO
-        </p>
       </div>
     </div>
   );

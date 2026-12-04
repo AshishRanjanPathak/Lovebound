@@ -7,6 +7,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
+    this.load.image('gremlin-woods-bg', '/assets/environments/gremlin-woods-bg.webp');
     registerRetroPixelTextures(this);
   }
 

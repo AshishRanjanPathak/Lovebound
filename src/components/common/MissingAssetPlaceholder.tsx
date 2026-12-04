@@ -91,11 +91,18 @@ export const MissingAssetPlaceholder: React.FC<MissingAssetPlaceholderProps> = (
   assetId,
   className = '',
   type = 'generic',
-  aspectRatio = 'aspect-square',
+  aspectRatio,
 }) => {
   const asset = getAssetById(assetId);
   const [available, setAvailable] = useState(() => assetValidator.isAvailable(assetId));
   const [imgFailed, setImgFailed] = useState(false);
+
+  const resolvedAspect =
+    aspectRatio !== undefined
+      ? aspectRatio
+      : type === 'background' || type === 'logo'
+        ? ''
+        : 'aspect-square';
 
   useEffect(() => {
     setAvailable(assetValidator.isAvailable(assetId));
@@ -108,13 +115,12 @@ export const MissingAssetPlaceholder: React.FC<MissingAssetPlaceholderProps> = (
   if (available && asset && !imgFailed) {
     const fitClass = type === 'background' ? 'object-cover w-full h-full' : 'object-contain w-full h-full';
     return (
-      <div className={`relative ${aspectRatio} ${className}`}>
+      <div className={`relative ${resolvedAspect} ${className}`}>
         <img
           src={asset.path}
           alt={asset.purpose}
           onError={() => setImgFailed(true)}
           className={fitClass}
-          style={{ imageRendering: 'pixelated' }}
         />
       </div>
     );
@@ -201,7 +207,7 @@ export const MissingAssetPlaceholder: React.FC<MissingAssetPlaceholderProps> = (
   };
 
   return (
-    <div className={`relative ${aspectRatio} ${className}`} title={asset?.path || assetId}>
+    <div className={`relative ${resolvedAspect} ${className}`} title={asset?.path || assetId}>
       {render16BitFallback()}
     </div>
   );

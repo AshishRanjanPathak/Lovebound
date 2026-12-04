@@ -10,7 +10,7 @@ import { SettingsModal } from './SettingsModal';
 import { ControlsModal } from './ControlsModal';
 import { CreditsModal } from './CreditsModal';
 import { AssetReportModal } from './AssetReportModal';
-import { Volume2, VolumeX, Maximize2, Minimize2, Play, PlusCircle, Sliders, Gamepad2, Info, FileCheck } from 'lucide-react';
+import { Volume2, VolumeX, Maximize2, Minimize2, Play, PlusCircle, Sliders, Gamepad2, Info, FileCheck, Lock } from 'lucide-react';
 
 export const MainMenu: React.FC = () => {
   const { currentOverlay, openOverlay, closeOverlay, setView } = useUIStore();
@@ -20,7 +20,7 @@ export const MainMenu: React.FC = () => {
   const [hasSaves, setHasSaves] = useState(false);
   const [saveSlotMode, setSaveSlotMode] = useState<'select' | 'new-game'>('select');
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [focusedIndex, setFocusedIndex] = useState<number>(1); // Default to New Game if no save
+  const [focusedIndex, setFocusedIndex] = useState<number>(1);
 
   useEffect(() => {
     saveService.hasAnySave().then((exists) => {
@@ -54,7 +54,7 @@ export const MainMenu: React.FC = () => {
     openOverlay('save-selection');
   };
 
-  // Keyboard up/down/enter navigation like a classic 16-bit menu
+  // Keyboard navigation across primary + secondary buttons
   useEffect(() => {
     if (currentOverlay !== null) return;
 
@@ -67,14 +67,14 @@ export const MainMenu: React.FC = () => {
     ];
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.key === 'ArrowRight') {
         e.preventDefault();
         setFocusedIndex((prev) => {
           let next = (prev + 1) % 5;
           if (next === 0 && !hasSaves) next = 1;
           return next;
         });
-      } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'ArrowLeft') {
         e.preventDefault();
         setFocusedIndex((prev) => {
           let next = (prev + 4) % 5;
@@ -104,38 +104,42 @@ export const MainMenu: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full h-full flex flex-col justify-between overflow-hidden select-none pixel-dither-bg text-love-cream">
-      {/* 16-bit Stepped Forest Skyline Backdrop */}
-      <div className="absolute inset-x-0 bottom-0 h-44 pointer-events-none z-0 opacity-60">
-        <svg viewBox="0 0 320 72" preserveAspectRatio="none" className="w-full h-full" shapeRendering="crispEdges">
-          <rect x="0" y="56" width="320" height="16" fill="#101323" />
-          <polygon points="0,56 16,32 32,56" fill="#21162F" />
-          <polygon points="24,56 44,24 64,56" fill="#1B122A" />
-          <polygon points="56,56 76,34 96,56" fill="#21162F" />
-          <polygon points="100,56 124,20 148,56" fill="#181026" />
-          <polygon points="140,56 164,30 188,56" fill="#21162F" />
-          <polygon points="180,56 208,18 236,56" fill="#1B122A" />
-          <polygon points="230,56 254,32 278,56" fill="#21162F" />
-          <polygon points="270,56 296,22 320,56" fill="#181026" />
-          <rect x="0" y="54" width="320" height="2" fill="#55306F" />
-        </svg>
+    <div className="relative w-full h-full flex flex-col justify-between overflow-hidden select-none bg-love-midnight text-love-cream">
+      {/* Full-Bleed Animated 16-Bit SNES Twilight Village & Gremlin Woods Diorama */}
+      <div className="absolute inset-0 z-0">
+        <MissingAssetPlaceholder
+          assetId="branding-bg-main-menu"
+          type="background"
+          className="w-full h-full"
+        />
+        {/* Subtle depth vignette so centered logo & arcade buttons pop cleanly */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/65 pointer-events-none" />
       </div>
 
-      {/* Header Bar */}
-      <header className="relative z-20 flex items-center justify-between px-4 sm:px-8 py-4 border-b-2 border-love-secondaryPurple/40 bg-love-midnight/75">
-        <div className="flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 bg-love-pink animate-pulse-glow" />
-          <span className="font-pixel-display text-[10px] sm:text-xs text-love-softPink uppercase">
-            GREMLIN WOODS STAGE
-          </span>
+      {/* Top Minimal Corner HUD (Party Portraits Crest + Utilities) */}
+      <header className="relative z-20 flex items-center justify-between px-4 sm:px-6 pt-3.5 sm:pt-4">
+        {/* Heroine & Princess Party Medallion */}
+        <div className="flex items-center gap-2 px-2.5 py-1.5 bg-love-midnight/80 border border-love-gold/50 shadow-[0_3px_12px_rgba(0,0,0,0.65)]">
+          <div className="flex -space-x-1.5">
+            <div className="w-8 h-8 border-2 border-love-pink bg-love-midnight overflow-hidden">
+              <MissingAssetPlaceholder assetId="heroine-portrait-normal" type="portrait" className="w-full h-full" />
+            </div>
+            <div className="w-8 h-8 border-2 border-love-gold bg-love-darkPurple overflow-hidden">
+              <MissingAssetPlaceholder assetId="princess-portrait" type="portrait" className="w-full h-full" />
+            </div>
+          </div>
+          <div className="hidden sm:flex flex-col leading-tight pr-1">
+            <span className="font-pixel-display text-[8px] text-love-gold tracking-wider">ASTRAEA &amp; ELINORE</span>
+            <span className="font-sans text-[10px] font-semibold text-love-softPink/90">Gremlin Woods Edition</span>
+          </div>
         </div>
 
-        {/* Quick Utilities */}
+        {/* Right Quick Icons */}
         <div className="flex items-center gap-2">
           <button
             onClick={() => openOverlay('asset-report')}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 pixel-box text-[10px] font-pixel-ui text-love-gold hover:text-white"
-            title="Inspect Asset Manifest &amp; Fallbacks"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-love-midnight/85 border border-love-gold/50 text-[10px] font-pixel-ui text-love-gold hover:border-love-gold hover:text-white transition-colors"
+            title="Inspect Asset Manifest &amp; Status"
           >
             <FileCheck className="w-3.5 h-3.5 text-love-gold" />
             <span className="hidden sm:inline">ASSETS</span>
@@ -143,7 +147,7 @@ export const MainMenu: React.FC = () => {
 
           <button
             onClick={toggleSound}
-            className="p-2 pixel-box text-love-softPink hover:text-white"
+            className="p-2 bg-love-midnight/85 border border-love-cream/40 text-love-softPink hover:text-white hover:border-love-pink transition-colors"
             title={settings.audio.muted ? 'Unmute Audio' : 'Mute Audio'}
           >
             {settings.audio.muted ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4 text-love-gold" />}
@@ -151,7 +155,7 @@ export const MainMenu: React.FC = () => {
 
           <button
             onClick={toggleFullscreen}
-            className="p-2 pixel-box text-love-softPink hover:text-white"
+            className="p-2 bg-love-midnight/85 border border-love-cream/40 text-love-softPink hover:text-white hover:border-love-pink transition-colors"
             title="Toggle Fullscreen"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -159,21 +163,50 @@ export const MainMenu: React.FC = () => {
         </div>
       </header>
 
-      {/* Center Stage: Title, Retro Command Box & Pixel Character Standby */}
-      <main className="relative z-10 flex-1 flex flex-col lg:flex-row items-center justify-between px-6 sm:px-12 lg:px-20 py-4 max-w-6xl mx-auto w-full gap-6">
-        {/* Left Side: Logo & 16-bit Menu Frame */}
-        <div className="flex flex-col items-center lg:items-start text-center lg:text-left max-w-md w-full">
-          <div className="mb-6">
-            <MissingAssetPlaceholder assetId="branding-logo-main" type="logo" className="w-full max-w-md" />
+      {/* Center Stage: Mustache-Protocol Style Centered Arcade Diorama */}
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 pb-12 sm:pb-14">
+        {/* Eyebrow Credit */}
+        <p className="font-sans text-xs sm:text-sm font-semibold tracking-widest uppercase text-love-cream/95 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] mb-1">
+          A 16-Bit Magical Action Adventure
+        </p>
+
+        {/* Centered 3D Extruded SNES Pixel Title Logo */}
+        <div className="w-full max-w-[460px] sm:max-w-[580px] lg:max-w-[640px] max-h-[34vh] flex items-center justify-center animate-float-slow drop-shadow-[0_10px_28px_rgba(16,19,35,0.92)]">
+          <MissingAssetPlaceholder
+            assetId="branding-logo-main"
+            type="logo"
+            className="w-full h-full max-h-[32vh]"
+          />
+        </div>
+
+        {/* Centered Arcade Action Stack */}
+        <div className="mt-4 sm:mt-6 w-full max-w-sm flex flex-col items-center gap-2.5">
+          {/* Primary Wide Arcade CTA (New Game) */}
+          <div className="relative w-full">
+            <div className="hidden sm:block absolute -left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 border-2 border-love-gold bg-love-midnight shadow-[0_3px_10px_rgba(0,0,0,0.85)] pointer-events-none">
+              <MissingAssetPlaceholder assetId="heroine-portrait-normal" type="portrait" className="w-full h-full" />
+            </div>
+            <button
+              type="button"
+              onMouseEnter={() => setFocusedIndex(1)}
+              onClick={handleNewGame}
+              className={`w-full py-3 sm:py-3.5 px-6 arcade-cta font-pixel-display text-xs sm:text-sm tracking-[0.14em] text-white uppercase flex items-center justify-center gap-2.5 cursor-pointer transition-transform ${
+                focusedIndex === 1 ? 'ring-2 ring-love-gold' : ''
+              }`}
+            >
+              <PlusCircle className="w-4 h-4 shrink-0" />
+              <span>New Game</span>
+            </button>
           </div>
 
-          <div className="w-full max-w-xs p-3.5 pixel-box-pink space-y-2.5">
+          {/* Compact Secondary Row (Continue / Settings / Controls / Credits) */}
+          <div className="w-full flex items-center gap-2">
             <FantasyButton
-              variant="primary"
-              size="md"
-              fullWidth
+              variant="secondary"
+              size="sm"
+              className="flex-1 bg-love-midnight/85"
               selected={focusedIndex === 0}
-              icon={<Play className="w-3.5 h-3.5 fill-current" />}
+              icon={hasSaves ? <Play className="w-3.5 h-3.5 fill-current text-love-gold" /> : <Lock className="w-3.5 h-3.5" />}
               disabled={!hasSaves}
               onMouseEnter={() => setFocusedIndex(0)}
               onClick={handleContinue}
@@ -181,88 +214,53 @@ export const MainMenu: React.FC = () => {
               Continue
             </FantasyButton>
 
-            <FantasyButton
-              variant="gold"
-              size="md"
-              fullWidth
-              selected={focusedIndex === 1}
-              icon={<PlusCircle className="w-3.5 h-3.5" />}
-              onMouseEnter={() => setFocusedIndex(1)}
-              onClick={handleNewGame}
-            >
-              New Game
-            </FantasyButton>
-
-            <FantasyButton
-              variant="secondary"
-              size="sm"
-              fullWidth
-              selected={focusedIndex === 2}
-              icon={<Sliders className="w-3.5 h-3.5" />}
+            <button
+              type="button"
               onMouseEnter={() => setFocusedIndex(2)}
               onClick={() => openOverlay('settings')}
+              aria-label="Settings"
+              title="Settings"
+              className={`px-3 py-2 bg-love-midnight/85 border-2 border-love-cream/60 text-love-cream hover:border-love-pink hover:text-love-pink shadow-[3px_3px_0_#101323] flex items-center justify-center cursor-pointer ${
+                focusedIndex === 2 ? 'ring-2 ring-love-gold border-love-gold text-love-gold' : ''
+              }`}
             >
-              Settings
-            </FantasyButton>
+              <Sliders className="w-4 h-4" />
+            </button>
 
-            <FantasyButton
-              variant="secondary"
-              size="sm"
-              fullWidth
-              selected={focusedIndex === 3}
-              icon={<Gamepad2 className="w-3.5 h-3.5" />}
+            <button
+              type="button"
               onMouseEnter={() => setFocusedIndex(3)}
               onClick={() => openOverlay('controls')}
+              aria-label="Controls"
+              title="Controls"
+              className={`px-3 py-2 bg-love-midnight/85 border-2 border-love-cream/60 text-love-cream hover:border-love-pink hover:text-love-pink shadow-[3px_3px_0_#101323] flex items-center justify-center cursor-pointer ${
+                focusedIndex === 3 ? 'ring-2 ring-love-gold border-love-gold text-love-gold' : ''
+              }`}
             >
-              Controls
-            </FantasyButton>
+              <Gamepad2 className="w-4 h-4" />
+            </button>
 
-            <FantasyButton
-              variant="secondary"
-              size="sm"
-              fullWidth
-              selected={focusedIndex === 4}
-              icon={<Info className="w-3.5 h-3.5" />}
+            <button
+              type="button"
               onMouseEnter={() => setFocusedIndex(4)}
               onClick={() => openOverlay('credits')}
+              aria-label="Credits"
+              title="Credits"
+              className={`px-3 py-2 bg-love-midnight/85 border-2 border-love-cream/60 text-love-cream hover:border-love-pink hover:text-love-pink shadow-[3px_3px_0_#101323] flex items-center justify-center cursor-pointer ${
+                focusedIndex === 4 ? 'ring-2 ring-love-gold border-love-gold text-love-gold' : ''
+              }`}
             >
-              Credits
-            </FantasyButton>
-          </div>
-        </div>
-
-        {/* Right Side: Pixel Heroine & Princess Companion Standby */}
-        <div className="relative flex-1 w-full h-[260px] sm:h-[360px] lg:h-[440px] flex items-end justify-center lg:justify-end">
-          <div className="absolute right-36 sm:right-52 lg:right-64 bottom-2 w-36 sm:w-48 h-[68%] z-10">
-            <MissingAssetPlaceholder
-              assetId="princess-menu-illustration"
-              type="princess"
-              className="w-full h-full"
-            />
-          </div>
-
-          <div className="relative z-20 w-52 sm:w-72 lg:w-80 h-full flex items-end justify-center">
-            <MissingAssetPlaceholder
-              assetId="heroine-menu-illustration"
-              type="heroine"
-              className="w-full h-full"
-            />
+              <Info className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </main>
 
-      {/* Footer Bar */}
-      <footer className="relative z-20 px-4 sm:px-8 py-3 border-t-2 border-love-secondaryPurple/40 bg-love-midnight/85 flex flex-col sm:flex-row items-center justify-between text-[10px] font-pixel-ui text-love-softPink/80 gap-2">
-        <div className="flex items-center gap-3">
-          <span>LOVEBOUND 16-BIT v0.2.0</span>
-          <span className="hidden sm:inline">|</span>
-          <span>480x270 PIXEL ENGINE</span>
-        </div>
-
-        <div>
-          <span>&copy; 2026 LOVEBOUND GUILD &bull; ARROWS/ENTER TO SELECT</span>
-        </div>
-      </footer>
+      {/* Subtle Corner Version / Copyright (leaves center free for keybindings bar) */}
+      <div className="relative z-20 px-4 pb-2 flex items-center justify-between text-[9px] font-sans text-love-cream/60 pointer-events-none">
+        <span>LOVEBOUND v0.2.0 &bull; SNES 16-BIT</span>
+        <span className="hidden lg:inline">&copy; 2026 LOVEBOUND GUILD</span>
+      </div>
 
       {/* Active Modals */}
       <SaveSlotModal

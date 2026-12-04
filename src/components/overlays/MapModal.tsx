@@ -25,6 +25,17 @@ export const MapModal: React.FC<MapModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
+  const territoryBgId = (id: string) => {
+    switch (id) {
+      case 'gremlin-woods':
+        return 'env-gremlin-woods-bg';
+      case 'enchanted-district':
+        return 'env-enchanted-district-bg';
+      default:
+        return 'env-greedlands-bg';
+    }
+  };
+
   return (
     <ModalWrapper
       isOpen={isOpen}
@@ -47,11 +58,11 @@ export const MapModal: React.FC<MapModalProps> = ({ isOpen, onClose }) => {
                   audioService.playSound('button-hover');
                   setSelectedTerritory(terr);
                 }}
-                className={`relative p-4 flex flex-col justify-between cursor-pointer ${
+                className={`relative p-3 flex flex-col justify-between cursor-pointer ${
                   isSelected ? 'pixel-box-pink' : isLocked ? 'pixel-box opacity-65' : 'pixel-box'
                 }`}
               >
-                <div className="flex items-center justify-between pb-2.5 border-b-2 border-love-secondaryPurple/40">
+                <div className="flex items-center justify-between pb-2 border-b-2 border-love-secondaryPurple/40">
                   <div className="flex items-center gap-1.5">
                     {isCurrent && <MapPin className="w-3.5 h-3.5 text-love-pink animate-bounce" />}
                     {isLocked && <Lock className="w-3.5 h-3.5 text-love-cream/50" />}
@@ -64,12 +75,21 @@ export const MapModal: React.FC<MapModalProps> = ({ isOpen, onClose }) => {
                   </span>
                 </div>
 
-                <div className="py-3.5 space-y-1">
+                {/* Territory 16-bit SNES Panorama Preview */}
+                <div className="my-2.5 w-full aspect-video border border-love-cream/40 overflow-hidden bg-love-midnight">
+                  <MissingAssetPlaceholder
+                    assetId={territoryBgId(terr.id)}
+                    type="background"
+                    className="w-full h-full"
+                  />
+                </div>
+
+                <div className="pb-2.5 space-y-1">
                   <h3 className="font-pixel-display text-xs text-love-cream">{terr.name}</h3>
                   <p className="font-pixel-ui text-[11px] text-love-gold">{terr.subtitle}</p>
                 </div>
 
-                <div className="pt-2.5 border-t-2 border-love-secondaryPurple/40 flex items-center justify-between text-[10px]">
+                <div className="pt-2 border-t-2 border-love-secondaryPurple/40 flex items-center justify-between text-[10px]">
                   <span className="text-love-softPink flex items-center gap-1">
                     <Skull className="w-3.5 h-3.5 text-love-violet" />
                     <span>BOSS: {terr.bossName}</span>

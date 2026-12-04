@@ -12,17 +12,27 @@ export const ASSET_MANIFEST: AssetManifestItem[] = [
     category: 'branding',
     path: '/assets/branding/logo/lovebound-logo.png',
     purpose: 'Primary game title logo displayed on splash and main menu',
-    expectedDimensions: { width: 800, height: 320 },
+    expectedDimensions: { width: 880, height: 422 },
     requiredForMenu: true,
     status: 'pending',
-    fallbackDescription: 'Stylized Cinzel fantasy text with glowing pink and violet gradients and heart crest'
+    fallbackDescription: '16-bit SNES extruded gold-to-pink arcade logo with winged crystal heart crest'
+  },
+  {
+    id: 'branding-bg-splash',
+    category: 'branding',
+    path: '/assets/branding/backgrounds/splash-cliff-bg.webp',
+    purpose: 'Full-screen 16-bit SNES cliff heroine opening splash diorama',
+    expectedDimensions: { width: 1280, height: 720 },
+    requiredForMenu: true,
+    status: 'pending',
+    fallbackDescription: 'Twilight obsidian cliff silhouette with magical heroine overlooking horizon'
   },
   {
     id: 'branding-bg-main-menu',
     category: 'branding',
     path: '/assets/branding/backgrounds/main-menu-bg.webp',
     purpose: 'Full-screen atmospheric background for main menu (Gremlin Woods style)',
-    expectedDimensions: { width: 1920, height: 1080 },
+    expectedDimensions: { width: 1280, height: 720 },
     requiredForMenu: true,
     status: 'pending',
     fallbackDescription: 'Deep midnight navy to dark purple gradient with moonlight nebula and enchanted silhouettes'

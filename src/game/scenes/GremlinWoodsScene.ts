@@ -220,41 +220,73 @@ export class GremlinWoodsScene extends Phaser.Scene {
   }
 
   private create16BitParallaxEnvironment() {
-    // 1. Night sky gradient (fixed)
+    // 1. Night sky gradient base (fixed)
     const sky = this.add.graphics();
     sky.fillGradientStyle(0x0c0f1d, 0x0c0f1d, 0x241638, 0x241638, 1);
     sky.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     sky.setScrollFactor(0);
     sky.setDepth(0);
 
-    // Twinkling pixel stars
-    const stars = this.add.graphics();
-    stars.setScrollFactor(0.03);
-    stars.setDepth(1);
-    for (let i = 0; i < 45; i++) {
-      const sx = (i * 47 + 13) % WORLD_WIDTH;
-      const sy = (i * 29 + 7) % 130;
-      stars.fillStyle(i % 3 === 0 ? 0xff79b7 : i % 2 === 0 ? 0xe9c77b : 0xfff4eb, 0.8);
-      stars.fillRect(sx, sy, 1, 1);
+    if (this.textures.exists('gremlin-woods-bg')) {
+      // High-craft 16-bit SNES parallax backdrop panels (alternating flipX for seamless edges)
+      for (let i = 0; i < 3; i++) {
+        const bgPanel = this.add.image(i * LOGICAL_WIDTH + LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2, 'gremlin-woods-bg');
+        bgPanel.setDisplaySize(LOGICAL_WIDTH, LOGICAL_HEIGHT);
+        bgPanel.setFlipX(i % 2 === 1);
+        bgPanel.setScrollFactor(0.45);
+        bgPanel.setDepth(1);
+      }
+
+      // Soft twilight ground mist fade so foreground ground tiles & sprites pop crisply
+      const mist = this.add.graphics();
+      mist.fillGradientStyle(0x101323, 0x101323, 0x101323, 0x101323, 0, 0, 0.55, 0.55);
+      mist.fillRect(0, 185, LOGICAL_WIDTH, 85);
+      mist.setScrollFactor(0);
+      mist.setDepth(2);
+    } else {
+      // Procedural parallax fallback if asset file is absent
+      const stars = this.add.graphics();
+      stars.setScrollFactor(0.03);
+      stars.setDepth(1);
+      for (let i = 0; i < 45; i++) {
+        const sx = (i * 47 + 13) % WORLD_WIDTH;
+        const sy = (i * 29 + 7) % 130;
+        stars.fillStyle(i % 3 === 0 ? 0xff79b7 : i % 2 === 0 ? 0xe9c77b : 0xfff4eb, 0.8);
+        stars.fillRect(sx, sy, 1, 1);
+      }
+
+      const moon = this.add.image(380, 52, 'pixel-moon');
+      moon.setScrollFactor(0.06);
+      moon.setDepth(1);
+
+      for (let x = 20; x < WORLD_WIDTH; x += 72) {
+        const tree = this.add.image(x, 194, 'pixel-tree-far');
+        tree.setScrollFactor(0.28);
+        tree.setDepth(2);
+      }
+
+      for (let x = 60; x < WORLD_WIDTH; x += 110) {
+        const midTree = this.add.image(x, 180, 'pixel-tree-mid');
+        midTree.setScrollFactor(0.55);
+        midTree.setDepth(3);
+      }
     }
 
-    // Pixel Moon
-    const moon = this.add.image(380, 52, 'pixel-moon');
-    moon.setScrollFactor(0.06);
-    moon.setDepth(1);
-
-    // Far Parallax Pine Trees
-    for (let x = 20; x < WORLD_WIDTH; x += 72) {
-      const tree = this.add.image(x, 194, 'pixel-tree-far');
-      tree.setScrollFactor(0.28);
-      tree.setDepth(2);
-    }
-
-    // Mid Parallax Bioluminescent Twisted Trees
-    for (let x = 60; x < WORLD_WIDTH; x += 110) {
-      const midTree = this.add.image(x, 180, 'pixel-tree-mid');
-      midTree.setScrollFactor(0.55);
-      midTree.setDepth(3);
+    // Foreground glowing wrought-iron forest lanterns along cobblestone promenade
+    const lanternPositions = [110, 410, 740, 1110, 1460, 1830];
+    for (const lx of lanternPositions) {
+      const glow = this.add.circle(lx, 224, 22, 0xe9c77b, 0.14);
+      glow.setDepth(3);
+      const lamp = this.add.image(lx, 236, 'forest-lantern');
+      lamp.setDepth(4);
+      this.tweens.add({
+        targets: glow,
+        alpha: 0.24,
+        scale: 1.15,
+        duration: 1100,
+        yoyo: true,
+        repeat: -1,
+      });
     }
 
     // Floating firefly pixel particles if enabled

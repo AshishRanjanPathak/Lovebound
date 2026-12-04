@@ -118,7 +118,7 @@ export const DialogueOverlay: React.FC = () => {
   return (
     <div
       onClick={handleAdvance}
-      className="fixed inset-0 z-50 flex flex-col justify-end p-4 sm:p-8 bg-love-midnight/65 select-none cursor-pointer"
+      className="fixed inset-0 z-50 flex flex-col justify-end px-4 pt-4 pb-12 sm:px-8 sm:pt-8 sm:pb-16 bg-love-midnight/65 select-none cursor-pointer"
     >
       <button
         onClick={(e) => {

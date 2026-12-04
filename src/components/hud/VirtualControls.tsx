@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { gameEventBus } from '../../events/gameEventBus';
 import { useGameStore } from '../../stores/useGameStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
@@ -9,8 +9,19 @@ export const VirtualControls: React.FC = () => {
   const { settings } = useSettingsStore();
   const { heroine, companion, consumeDominance } = useGameStore();
   const [activeDirection, setActiveDirection] = useState<'left' | 'right' | null>(null);
+  const [showTouchPad, setShowTouchPad] = useState(false);
 
-  if (!settings.controls.touchControlsEnabled) return null;
+  useEffect(() => {
+    const updateVisibility = () => {
+      const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+      setShowTouchPad(coarse || window.innerWidth < 900);
+    };
+    updateVisibility();
+    window.addEventListener('resize', updateVisibility);
+    return () => window.removeEventListener('resize', updateVisibility);
+  }, []);
+
+  if (!settings.controls.touchControlsEnabled || !showTouchPad) return null;
 
   const handleMoveStart = (dir: 'left' | 'right') => {
     setActiveDirection(dir);

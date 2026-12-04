@@ -96,22 +96,27 @@ export const GameHUD: React.FC = () => {
           </div>
         </div>
 
-        {/* Center Top: Boss Health Bar OR Objective Banner */}
+        {/* Center Top: Boss Health Bar (with Portrait) OR Objective Banner */}
         <div className="hidden md:flex flex-col items-center gap-1.5 max-w-md w-full">
           {boss && boss.active ? (
-            <div className="pointer-events-auto w-full p-2 bg-love-midnight/95 border-2 border-emerald-400 shadow-[4px_4px_0_#101323]">
-              <div className="flex items-center justify-between text-[9px] font-pixel-display text-emerald-300 mb-1">
-                <span className="flex items-center gap-1.5">
-                  <Skull className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>{boss.name.toUpperCase()}</span>
-                </span>
-                <span>{boss.hp}/{boss.maxHp}</span>
+            <div className="pointer-events-auto w-full p-2 bg-love-midnight/95 border-2 border-emerald-400 shadow-[4px_4px_0_#101323] flex items-center gap-2.5">
+              <div className="w-10 h-10 shrink-0 border-2 border-emerald-400 bg-black overflow-hidden">
+                <MissingAssetPlaceholder assetId="boss-hata-portrait" type="boss" className="w-full h-full" />
               </div>
-              <div className="w-full h-3 bg-black border border-emerald-400 p-[1px]">
-                <div
-                  className="h-full bg-emerald-400 transition-all duration-100"
-                  style={{ width: `${bossHpPercent}%` }}
-                />
+              <div className="flex-1">
+                <div className="flex items-center justify-between text-[9px] font-pixel-display text-emerald-300 mb-1">
+                  <span className="flex items-center gap-1.5">
+                    <Skull className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>{boss.name.toUpperCase()}</span>
+                  </span>
+                  <span>{boss.hp}/{boss.maxHp}</span>
+                </div>
+                <div className="w-full h-3 bg-black border border-emerald-400 p-[1px]">
+                  <div
+                    className="h-full bg-emerald-400 transition-all duration-100"
+                    style={{ width: `${bossHpPercent}%` }}
+                  />
+                </div>
               </div>
             </div>
           ) : (
@@ -154,8 +159,8 @@ export const GameHUD: React.FC = () => {
         </div>
       </div>
 
-      {/* Bottom Center: Companion + Segmented Dominance Meter */}
-      <div className="self-center pointer-events-auto flex items-center gap-3 p-2 pixel-box mb-1">
+      {/* Bottom Center: Companion + Segmented Dominance Meter (clears bottom keybindings pill) */}
+      <div className="self-center pointer-events-auto flex items-center gap-3 p-2 pixel-box mb-1 md:mb-10">
         <div className="flex items-center gap-2 pr-3 border-r-2 border-love-secondaryPurple">
           <div className="w-9 h-9 border-2 border-love-gold bg-love-darkPurple shrink-0">
             <MissingAssetPlaceholder

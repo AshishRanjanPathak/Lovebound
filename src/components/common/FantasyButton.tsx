@@ -54,7 +54,7 @@ export const FantasyButton: React.FC<FantasyButtonProps> = ({
   }[variant];
 
   const disabledClasses = disabled
-    ? 'opacity-40 cursor-not-allowed grayscale shadow-[2px_2px_0_#101323] pointer-events-none'
+    ? 'opacity-65 cursor-not-allowed brightness-75 shadow-[2px_2px_0_#101323] pointer-events-none'
     : 'cursor-pointer transition-colors duration-75';
 
   return (

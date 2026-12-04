@@ -692,29 +692,63 @@ export function registerRetroPixelTextures(scene: Phaser.Scene) {
     drawGridToContext(ctx, HEART_PICKUP)
   );
 
-  // 6. 16-bit Mossy Ground Tile (16x16)
+  // 6. 16-bit Carved Twilight Cobblestone & Mossy Ground Tile (16x16)
   registerSingleTexture(scene, 'ground-tile', 16, 16, (ctx) => {
-    // Base dark soil
-    ctx.fillStyle = '#181126';
+    // Deep forest earth base
+    ctx.fillStyle = '#12101f';
     ctx.fillRect(0, 0, 16, 16);
-    // Top moss/turf strip
-    ctx.fillStyle = '#55306F';
-    ctx.fillRect(0, 0, 16, 4);
-    ctx.fillStyle = '#FF79B7';
-    ctx.fillRect(0, 0, 16, 1);
-    // Pixel tuft variations
-    ctx.fillStyle = '#F49AC2';
-    ctx.fillRect(2, 1, 2, 1);
-    ctx.fillRect(9, 1, 3, 1);
-    ctx.fillRect(14, 1, 1, 1);
-    // Dithered soil bricks
-    ctx.fillStyle = '#2B1B3E';
-    ctx.fillRect(2, 6, 4, 3);
-    ctx.fillRect(10, 7, 4, 3);
-    ctx.fillRect(5, 11, 5, 3);
+    // Cobblestone pavement top slab
+    ctx.fillStyle = '#4a3d5c';
+    ctx.fillRect(0, 1, 16, 4);
+    ctx.fillStyle = '#7c658f';
+    ctx.fillRect(0, 1, 7, 1);
+    ctx.fillRect(9, 1, 6, 1);
     ctx.fillStyle = '#101323';
+    ctx.fillRect(0, 0, 16, 1);
+    ctx.fillRect(7, 1, 1, 4);
+    ctx.fillRect(15, 1, 1, 4);
+    // Subtle twilight pink/moss glint tufts
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(2, 1, 2, 1);
+    ctx.fillStyle = '#f49ac2';
+    ctx.fillRect(11, 2, 2, 1);
+    // Shaded stonework lower masonry
+    ctx.fillStyle = '#251a38';
+    ctx.fillRect(1, 6, 6, 4);
+    ctx.fillRect(9, 6, 6, 4);
+    ctx.fillRect(4, 11, 7, 3);
+    ctx.fillStyle = '#1a122a';
+    ctx.fillRect(2, 7, 4, 2);
+    ctx.fillRect(10, 7, 4, 2);
+    ctx.fillStyle = '#101323';
+    ctx.fillRect(0, 5, 16, 1);
     ctx.fillRect(0, 15, 16, 1);
-    ctx.fillRect(7, 5, 1, 4);
+  });
+
+  // 6b. Enchanted Wrought-Iron Forest Streetlamp (14x38)
+  registerSingleTexture(scene, 'forest-lantern', 14, 38, (ctx) => {
+    // Base & post
+    ctx.fillStyle = '#101323';
+    ctx.fillRect(4, 32, 6, 6);
+    ctx.fillRect(6, 12, 2, 21);
+    ctx.fillStyle = '#3b2b54';
+    ctx.fillRect(5, 33, 4, 4);
+    ctx.fillRect(6, 13, 1, 19);
+    // Top arch cap
+    ctx.fillStyle = '#101323';
+    ctx.fillRect(3, 2, 8, 2);
+    ctx.fillRect(2, 4, 10, 2);
+    ctx.fillStyle = '#e9c77b';
+    ctx.fillRect(4, 1, 6, 1);
+    // Lantern glass glow
+    ctx.fillStyle = '#e9c77b';
+    ctx.fillRect(4, 6, 6, 6);
+    ctx.fillStyle = '#fff4eb';
+    ctx.fillRect(5, 7, 4, 4);
+    ctx.fillStyle = '#101323';
+    ctx.fillRect(3, 6, 1, 6);
+    ctx.fillRect(10, 6, 1, 6);
+    ctx.fillRect(4, 12, 6, 1);
   });
 
   // 7. 16-bit Floating Rune Bridge Tile (16x12)

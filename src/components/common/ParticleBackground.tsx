@@ -85,7 +85,7 @@ export const ParticleBackground: React.FC = () => {
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-0 w-full h-full opacity-80"
+      className="pointer-events-none absolute inset-0 z-[5] w-full h-full opacity-65"
       style={{ imageRendering: 'pixelated' }}
     />
   );
