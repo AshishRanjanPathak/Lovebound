@@ -16,6 +16,8 @@ export class BootScene extends Phaser.Scene {
 
   preload() {
     this.load.image('gremlin-woods-bg', '/assets/environments/gremlin-woods-bg.webp');
+    this.load.image('enchanted-district-bg', '/assets/environments/enchanted-district-bg.webp');
+    this.load.image('greedlands-bg', '/assets/environments/greedlands-bg.webp');
 
     const sheets = availableSheets as Record<string, SheetEntry>;
     for (const [key, entry] of Object.entries(sheets)) {

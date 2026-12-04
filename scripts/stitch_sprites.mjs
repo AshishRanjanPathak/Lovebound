@@ -359,6 +359,8 @@ const KNOWN_SPRITESHEETS = {
   'princess-sheet': 'public/assets/characters/princess/follow/princess-spritesheet.png',
   'gremlin-imp-sheet': 'public/assets/enemies/gremlin-imp-sheet.png',
   'hata-boss-sheet': 'public/assets/bosses/hata/hata-sheet.png',
+  'bunny-boss-sheet': 'public/assets/bosses/bunny/bunny-sheet.png',
+  'rishi-boss-sheet': 'public/assets/bosses/rishi/rishi-sheet.png',
 };
 
 async function readPngSize(filePath) {

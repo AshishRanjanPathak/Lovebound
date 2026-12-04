@@ -7,6 +7,9 @@ import { useUIStore } from '../../stores/useUIStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
 import { audioService } from '../../services/audioService';
 import { LOGICAL_WIDTH, LOGICAL_HEIGHT } from '../config/phaserConfig';
+import { TERRITORY_STAGE_CONFIGS, TerritoryStageConfig } from '../../data/territories';
+import { TERRITORY_STORIES } from '../../data/dialogues';
+import { TerritoryId } from '../../types/game';
 
 const WORLD_WIDTH = 2400;
 const FLOOR_Y = 296;
@@ -22,6 +25,8 @@ interface EnemyData {
 }
 
 export class GremlinWoodsScene extends Phaser.Scene {
+  private territoryId: TerritoryId = 'gremlin-woods';
+  private stageCfg: TerritoryStageConfig = TERRITORY_STAGE_CONFIGS['gremlin-woods'];
   private heroine!: Heroine;
   private heroineShadow!: Phaser.GameObjects.Ellipse;
   private companion!: PrincessCompanion;
@@ -37,13 +42,14 @@ export class GremlinWoodsScene extends Phaser.Scene {
   private checkpointX = 110;
   private checkpointY = 252;
 
-  // Boss Prototype (HATA Mirage)
-  private hataBoss: Phaser.Physics.Arcade.Sprite | null = null;
+  // Domain Boss State (HATA / BUNNY / RISHI)
+  private activeBoss: Phaser.Physics.Arcade.Sprite | null = null;
   private bossTriggered = false;
   private bossDefeated = false;
   private bossHp = 260;
   private bossMaxHp = 260;
   private lastBossShot = 0;
+  private lastBossSpecial = 0;
 
   // Touch directional override
   private touchMoveDir: 'left' | 'right' | 'stop' = 'stop';
@@ -56,14 +62,28 @@ export class GremlinWoodsScene extends Phaser.Scene {
     super({ key: 'GremlinWoodsScene' });
   }
 
+  init(data?: { territoryId?: TerritoryId }) {
+    this.territoryId = data?.territoryId || useGameStore.getState().currentTerritoryId || 'gremlin-woods';
+    this.stageCfg = TERRITORY_STAGE_CONFIGS[this.territoryId] ?? TERRITORY_STAGE_CONFIGS['gremlin-woods'];
+  }
+
   create() {
+    this.shutdown();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
+
     this.shrineActivated = false;
     this.bossTriggered = false;
     this.bossDefeated = false;
-    this.bossHp = 260;
+    this.activeBoss = null;
+    this.lastBossShot = 0;
+    this.lastBossSpecial = 0;
+    this.bossMaxHp = this.stageCfg.boss.maxHp;
+    this.bossHp = this.bossMaxHp;
     this.hitstopActive = false;
     this.checkpointX = 110;
     this.checkpointY = 252;
+    this.keyMap = {};
+    this.touchMoveDir = 'stop';
 
     // 1. World & Camera Bounds (640x360 crisp hi-bit resolution)
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, LOGICAL_HEIGHT);
@@ -155,12 +175,25 @@ export class GremlinWoodsScene extends Phaser.Scene {
     this.setupEventBusListeners();
 
     useGameStore.getState().updateBoss(null);
-    useGameStore.getState().setObjectiveText('Traverse Gremlin Woods & break HATA’s Mirage');
+    useGameStore.getState().setObjectiveText(this.stageCfg.objective);
 
     gameEventBus.emit('GAME:SCENE_READY', {
-      territoryId: 'gremlin-woods',
-      checkpointId: 'whispering-grove',
+      territoryId: this.territoryId,
+      checkpointId: `${this.territoryId}-start`,
     });
+
+    // Play Starting Story for the entered territory automatically once
+    const introFlag = `intro_${this.territoryId}`;
+    if (!useGameStore.getState().storyFlags[introFlag]) {
+      this.time.delayedCall(260, () => {
+        if (useUIStore.getState().activeDialogue || useGameStore.getState().isPaused) return;
+        useGameStore.getState().setPaused(true);
+        useUIStore.getState().setDialogue(TERRITORY_STORIES[this.territoryId].intro, () => {
+          useGameStore.getState().setStoryFlag(introFlag, true);
+          useGameStore.getState().setPaused(false);
+        });
+      });
+    }
   }
 
   update(time: number, delta: number) {
@@ -220,13 +253,13 @@ export class GremlinWoodsScene extends Phaser.Scene {
     // Update Gremlin Imp Patrols
     this.updateEnemies();
 
-    // Trigger & Update HATA Mirage Boss Prototype
+    // Trigger & Update Territory Boss (HATA / BUNNY / RISHI)
     if (!this.bossTriggered && !this.bossDefeated && this.heroine.x >= 1820) {
-      this.spawnHataMirageBoss();
+      this.spawnStageBoss();
     }
 
-    if (this.hataBoss && this.hataBoss.active && !this.bossDefeated) {
-      this.updateHataBoss(time);
+    if (this.activeBoss && this.activeBoss.active && !this.bossDefeated) {
+      this.updateStageBoss(time);
     }
   }
 
@@ -246,26 +279,26 @@ export class GremlinWoodsScene extends Phaser.Scene {
   }
 
   private create16BitParallaxEnvironment() {
-    // 1. Deep night sky base (fixed)
+    // 1. Territory sky gradient base (fixed)
     const sky = this.add.graphics();
-    sky.fillGradientStyle(0x0c0f1d, 0x0c0f1d, 0x241638, 0x241638, 1);
+    sky.fillGradientStyle(this.stageCfg.skyTop, this.stageCfg.skyTop, this.stageCfg.skyBottom, this.stageCfg.skyBottom, 1);
     sky.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     sky.setScrollFactor(0);
     sky.setDepth(0);
 
-    if (this.textures.exists('gremlin-woods-bg')) {
-      // Seamless hi-res parallax forest diorama framed above cobblestone parapet
+    if (this.textures.exists(this.stageCfg.bgTexture)) {
+      // Seamless hi-res parallax realm diorama framed above cobblestone parapet
       for (let i = 0; i < 3; i++) {
-        const bgPanel = this.add.image(i * LOGICAL_WIDTH + LOGICAL_WIDTH / 2, 152, 'gremlin-woods-bg');
+        const bgPanel = this.add.image(i * LOGICAL_WIDTH + LOGICAL_WIDTH / 2, 152, this.stageCfg.bgTexture);
         bgPanel.setDisplaySize(LOGICAL_WIDTH, 310);
         bgPanel.setFlipX(i % 2 === 1);
         bgPanel.setScrollFactor(0.42);
         bgPanel.setDepth(1);
       }
 
-      // Atmospheric indigo haze separating background trees from bright foreground characters
+      // Atmospheric realm haze separating background from bright foreground sprites
       const veil = this.add.graphics();
-      veil.fillGradientStyle(0x101323, 0x101323, 0x15112a, 0x15112a, 0.22, 0.22, 0.56, 0.56);
+      veil.fillGradientStyle(this.stageCfg.veilTint, this.stageCfg.veilTint, this.stageCfg.veilTint, this.stageCfg.veilTint, 0.22, 0.22, 0.56, 0.56);
       veil.fillRect(0, 0, LOGICAL_WIDTH, FLOOR_Y + 8);
       veil.setScrollFactor(0);
       veil.setDepth(2);
@@ -296,11 +329,11 @@ export class GremlinWoodsScene extends Phaser.Scene {
       }
     }
 
-    // Wrought-iron forest lanterns + additive radial golden light blooms
+    // Wrought-iron domain lanterns + additive radial light blooms
     const lanternPositions = [180, 540, 920, 1400, 1820, 2240];
     for (const lx of lanternPositions) {
       const bloom = this.add.image(lx, FLOOR_Y - 52, 'light-bloom');
-      bloom.setTint(0xe9c77b).setAlpha(0.26).setScale(1.1).setDepth(3);
+      bloom.setTint(this.stageCfg.lanternBloomColor).setAlpha(0.26).setScale(1.1).setDepth(3);
       if (this.game.renderer.type === Phaser.WEBGL) {
         bloom.setBlendMode(Phaser.BlendModes.ADD);
       }
@@ -322,7 +355,7 @@ export class GremlinWoodsScene extends Phaser.Scene {
       frond.setOrigin(0.5, 1).setAlpha(0.75).setScrollFactor(1.22).setDepth(17);
     }
 
-    // Floating twilight fireflies
+    // Floating realm ambient particles
     const settings = useSettingsStore.getState().settings;
     if (settings.display.particlesEnabled && !settings.accessibility.reduceMotion) {
       this.add.particles(0, 0, 'sparkle-pixel', {
@@ -333,7 +366,7 @@ export class GremlinWoodsScene extends Phaser.Scene {
         speedX: { min: -8, max: 8 },
         scale: { start: 1, end: 0 },
         alpha: { start: 0.85, end: 0 },
-        tint: [0xff79b7, 0xe9c77b, 0x8b5cf6],
+        tint: this.stageCfg.fireflyTints,
         frequency: 120,
         quantity: 1,
       }).setDepth(4);
@@ -341,16 +374,17 @@ export class GremlinWoodsScene extends Phaser.Scene {
   }
 
   private buildLevelPlatforms() {
-    // 32x32 beveled cobblestone floor tiles (top edge at FLOOR_Y = 296) + deep masonry parapet
+    // 32x32 domain-tinted cobblestone floor tiles (top edge at FLOOR_Y = 296) + deep masonry parapet
     let tileIdx = 0;
     for (let x = 16; x < WORLD_WIDTH; x += 32) {
       const texKey = tileIdx % 2 === 0 ? 'ground-tile' : 'ground-tile-alt';
-      this.platforms.create(x, FLOOR_Y + 16, texKey).setDepth(6).refreshBody();
-      this.add.image(x, FLOOR_Y + 48, 'ground-tile-deep').setDepth(6);
+      const topTile = this.platforms.create(x, FLOOR_Y + 16, texKey) as Phaser.Physics.Arcade.Sprite;
+      topTile.setTint(this.stageCfg.groundTint).setDepth(6).refreshBody();
+      this.add.image(x, FLOOR_Y + 48, 'ground-tile-deep').setTint(this.stageCfg.deepTint).setDepth(6);
       tileIdx++;
     }
 
-    // Suspended ancient Gothic rune bridge ledges (32x24, reachable jumps: 296 -> 224 -> 156)
+    // Suspended ancient rune bridge ledges (32x24)
     const bridgeRuns = [
       { startX: 220, count: 4, y: 226 },
       { startX: 410, count: 4, y: 158 },
@@ -365,7 +399,14 @@ export class GremlinWoodsScene extends Phaser.Scene {
     for (const run of bridgeRuns) {
       for (let i = 0; i < run.count; i++) {
         const tile = this.platforms.create(run.startX + i * 32, run.y, 'platform-tile') as Phaser.Physics.Arcade.Sprite;
-        tile.setDepth(6).refreshBody();
+        tile.setTint(this.stageCfg.platformTint).setDepth(6).refreshBody();
+        const body = tile.body as Phaser.Physics.Arcade.StaticBody;
+        if (body) {
+          // One-way pass-through platform: jump smoothly upward from underneath
+          body.checkCollision.down = false;
+          body.checkCollision.left = false;
+          body.checkCollision.right = false;
+        }
       }
     }
   }
@@ -425,6 +466,7 @@ export class GremlinWoodsScene extends Phaser.Scene {
     for (const cfg of imps) {
       const imp = this.enemies.create(cfg.x, cfg.y, 'gremlin-imp-sheet', 0) as Phaser.Physics.Arcade.Sprite;
       imp.setScale(1);
+      imp.setTint(this.stageCfg.impTint);
       imp.setDepth(8);
       imp.setCollideWorldBounds(true);
       const body = imp.body as Phaser.Physics.Arcade.Body;
@@ -433,11 +475,11 @@ export class GremlinWoodsScene extends Phaser.Scene {
       imp.play('gremlin-imp-walk');
       const shadow = this.add.ellipse(cfg.x, FLOOR_Y + 1, 26, 6, 0x070912, 0.4).setDepth(7);
       const data: EnemyData = {
-        hp: 60,
-        maxHp: 60,
+        hp: this.stageCfg.impHp,
+        maxHp: this.stageCfg.impHp,
         minX: cfg.minX,
         maxX: cfg.maxX,
-        speed: 62,
+        speed: this.stageCfg.impSpeed,
         dir: 1,
         shadow,
       };
@@ -448,7 +490,7 @@ export class GremlinWoodsScene extends Phaser.Scene {
   private updateEnemies() {
     this.enemies.children.each((child) => {
       const imp = child as Phaser.Physics.Arcade.Sprite;
-      if (!imp.active || imp === this.hataBoss) return true;
+      if (!imp.active || imp === this.activeBoss) return true;
       const data = imp.getData('enemyData') as EnemyData | undefined;
       if (!data) return true;
 
@@ -462,67 +504,116 @@ export class GremlinWoodsScene extends Phaser.Scene {
     });
   }
 
-  private spawnHataMirageBoss() {
+  private spawnStageBoss() {
     this.bossTriggered = true;
+    const bossCfg = this.stageCfg.boss;
     audioService.playMusic('boss');
-    useGameStore.getState().setObjectiveText('Defeat HATA’s Mirage in the Clearing!');
+    useGameStore.getState().setObjectiveText(this.stageCfg.bossObjective);
 
-    const boss = this.enemies.create(2160, 195, 'hata-boss-sheet', 0) as Phaser.Physics.Arcade.Sprite;
+    const startY = bossCfg.id === 'rishi' ? FLOOR_Y - 52 : 190;
+    const boss = this.enemies.create(2160, startY, bossCfg.sheetKey, 0) as Phaser.Physics.Arcade.Sprite;
     boss.setScale(1);
     boss.setDepth(9);
     const body = boss.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    body.setSize(52, 68);
-    body.setOffset(22, 14);
-    boss.play('hata-boss-hover');
-    this.applySubtleGlow(boss, 0x34d399, 2.6);
-    this.hataBoss = boss;
+    body.setSize(bossCfg.bodyWidth, bossCfg.bodyHeight);
+    body.setOffset(bossCfg.bodyOffsetX, bossCfg.bodyOffsetY);
+    boss.play(bossCfg.animKey);
+    this.applySubtleGlow(boss, bossCfg.glowColor, 2.6);
+    this.activeBoss = boss;
 
     useGameStore.getState().updateBoss({
-      id: 'hata-mirage',
-      name: 'HATA (Mirage)',
-      title: 'Gremlin Trickster Prototype',
+      id: bossCfg.id,
+      name: bossCfg.name,
+      title: bossCfg.title,
       hp: this.bossHp,
       maxHp: this.bossMaxHp,
       active: true,
+      portraitAssetId: bossCfg.portraitAssetId,
+      accentColor: bossCfg.accentColor,
     });
 
-    this.spawnFloatingText(2060, 128, 'HATA MIRAGE APPEARS!', '#34D399');
+    this.spawnFloatingText(2080, 128, `${bossCfg.name} APPEARS!`, bossCfg.accentHex);
   }
 
-  private updateHataBoss(time: number) {
-    if (!this.hataBoss || !this.hataBoss.active) return;
+  private spawnBossProjectile(x: number, y: number, angle: number, speed: number) {
+    const bossCfg = this.stageCfg.boss;
+    const orb = this.enemyOrbs.get(x, y, bossCfg.orbKey) as Phaser.Physics.Arcade.Sprite | null;
+    if (!orb) return;
+    orb.setTexture(bossCfg.orbKey);
+    orb.setActive(true);
+    orb.setVisible(true);
+    orb.setScale(1);
+    orb.setDepth(10);
+    this.applySubtleGlow(orb, bossCfg.glowColor, 1.8);
+    const body = orb.body as Phaser.Physics.Arcade.Body;
+    if (body) {
+      body.enable = true;
+      body.setAllowGravity(false);
+    }
+    orb.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
 
-    // Hover weave
-    this.hataBoss.y = 190 + Math.sin(time * 0.003) * 32;
-    this.hataBoss.x = 2160 + Math.cos(time * 0.0018) * 86;
-    this.hataBoss.setFlipX(this.heroine.x < this.hataBoss.x);
-
-    // Fire emerald curse orbs every 1.6s
-    if (time > this.lastBossShot + 1600) {
-      this.lastBossShot = time;
-      const orb = this.enemyOrbs.get(this.hataBoss.x - 18, this.hataBoss.y, 'gremlin-orb') as Phaser.Physics.Arcade.Sprite | null;
-      if (orb) {
-        orb.setActive(true);
-        orb.setVisible(true);
-        orb.setScale(1);
-        orb.setDepth(10);
-        this.applySubtleGlow(orb, 0x34d399, 1.8);
-        const body = orb.body as Phaser.Physics.Arcade.Body;
-        if (body) {
-          body.enable = true;
-          body.setAllowGravity(false);
-        }
-        const angle = Phaser.Math.Angle.Between(this.hataBoss.x, this.hataBoss.y, this.heroine.x, this.heroine.y);
-        orb.setVelocity(Math.cos(angle) * 215, Math.sin(angle) * 215);
-
-        this.time.delayedCall(3000, () => {
-          if (orb.active) {
-            this.enemyOrbs.killAndHide(orb);
-            if (orb.body) (orb.body as Phaser.Physics.Arcade.Body).enable = false;
-          }
-        });
+    this.time.delayedCall(3000, () => {
+      if (orb.active) {
+        this.enemyOrbs.killAndHide(orb);
+        if (orb.body) (orb.body as Phaser.Physics.Arcade.Body).enable = false;
       }
+    });
+  }
+
+  private updateStageBoss(time: number) {
+    if (!this.activeBoss || !this.activeBoss.active) return;
+    const bossCfg = this.stageCfg.boss;
+    this.activeBoss.setFlipX(this.heroine.x < this.activeBoss.x);
+
+    if (bossCfg.id === 'bunny') {
+      // BUNNY: Enchanted aerial float + periodic blossom blink + 3-way spread fan
+      this.activeBoss.y = 202 + Math.sin(time * 0.0034) * 30;
+      if (time > this.lastBossSpecial + 3600) {
+        this.lastBossSpecial = time;
+        this.spawnPixelBurst(this.activeBoss.x, this.activeBoss.y, 0xf472b6);
+        this.activeBoss.x = this.activeBoss.x > 2110 ? 1980 : 2250;
+        this.spawnPixelBurst(this.activeBoss.x, this.activeBoss.y, 0x8b5cf6);
+      }
+      if (time > this.lastBossShot + 1750) {
+        this.lastBossShot = time;
+        const baseAngle = Phaser.Math.Angle.Between(this.activeBoss.x, this.activeBoss.y, this.heroine.x, this.heroine.y);
+        for (const offset of [-0.24, 0, 0.24]) {
+          this.spawnBossProjectile(this.activeBoss.x, this.activeBoss.y, baseAngle + offset, 215);
+        }
+      }
+      return;
+    }
+
+    if (bossCfg.id === 'rishi') {
+      // RISHI: Ground-stomping boar charge sweeps + 3-way stone tablet splinter barrage
+      const sweep = Math.sin(time * 0.0022);
+      this.activeBoss.x = 2130 + sweep * 135;
+      this.activeBoss.y = FLOOR_Y - 52 - Math.abs(Math.cos(time * 0.0044)) * 10;
+      if (time > this.lastBossSpecial + 3400) {
+        this.lastBossSpecial = time;
+        if (useSettingsStore.getState().settings.display.screenShake) {
+          this.cameras.main.shake(120, 0.009);
+        }
+        this.spawnPixelBurst(this.activeBoss.x, FLOOR_Y - 6, 0xe9c77b);
+      }
+      if (time > this.lastBossShot + 1850) {
+        this.lastBossShot = time;
+        const baseAngle = Phaser.Math.Angle.Between(this.activeBoss.x, this.activeBoss.y - 10, this.heroine.x, this.heroine.y);
+        for (const offset of [-0.32, -0.1, 0.14]) {
+          this.spawnBossProjectile(this.activeBoss.x, this.activeBoss.y - 12, baseAngle + offset, 235);
+        }
+      }
+      return;
+    }
+
+    // HATA: Figure-8 hover weave + aimed emerald curse orb
+    this.activeBoss.y = 208 + Math.sin(time * 0.003) * 28;
+    this.activeBoss.x = 2160 + Math.cos(time * 0.0018) * 86;
+    if (time > this.lastBossShot + 1550) {
+      this.lastBossShot = time;
+      const angle = Phaser.Math.Angle.Between(this.activeBoss.x, this.activeBoss.y, this.heroine.x, this.heroine.y);
+      this.spawnBossProjectile(this.activeBoss.x - 16, this.activeBoss.y, angle, 215);
     }
   }
 
@@ -585,27 +676,37 @@ export class GremlinWoodsScene extends Phaser.Scene {
       if (target.active) target.clearTint();
     });
 
-    if (target === this.hataBoss) {
+    if (target === this.activeBoss) {
+      const bossCfg = this.stageCfg.boss;
       this.bossHp = Math.max(0, this.bossHp - damage);
       useGameStore.getState().updateBoss({
-        id: 'hata-mirage',
-        name: 'HATA (Mirage)',
-        title: 'Gremlin Trickster Prototype',
+        id: bossCfg.id,
+        name: bossCfg.name,
+        title: bossCfg.title,
         hp: this.bossHp,
         maxHp: this.bossMaxHp,
         active: this.bossHp > 0,
+        portraitAssetId: bossCfg.portraitAssetId,
+        accentColor: bossCfg.accentColor,
       });
 
       if (this.bossHp <= 0 && !this.bossDefeated) {
         this.bossDefeated = true;
-        this.hataBoss.destroy();
-        this.hataBoss = null;
-        this.spawnPixelBurst(target.x, target.y, 0x34d399);
-        useGameStore.getState().addShards(25);
-        useGameStore.getState().updateBoss(null);
+        this.activeBoss.destroy();
+        this.activeBoss = null;
+        this.spawnPixelBurst(target.x, target.y, bossCfg.glowColor);
+        const store = useGameStore.getState();
+        store.addShards(this.territoryId === 'greedlands' ? 75 : this.territoryId === 'enchanted-district' ? 40 : 25);
+        store.updateBoss(null);
+        store.completeTerritoryStage(this.territoryId);
         audioService.playMusic('victory');
-        useGameStore.getState().setPaused(true);
-        useUIStore.getState().openOverlay('mission-complete');
+        store.setPaused(true);
+
+        // Play Post-Boss Victory Epilogue Story, then reveal Stage Clear modal
+        useUIStore.getState().setDialogue(TERRITORY_STORIES[this.territoryId].victory, () => {
+          store.setStoryFlag(`victory_${this.territoryId}`, true);
+          useUIStore.getState().openOverlay('mission-complete');
+        });
       }
       return;
     }
@@ -686,11 +787,12 @@ export class GremlinWoodsScene extends Phaser.Scene {
     this.checkpointY = this.shrine.y - 42;
 
     audioService.playSound('checkpoint-activate');
-    useGameStore.getState().healHeroine(50);
-    useGameStore.getState().reachCheckpoint({
-      id: 'whispering-grove-mid',
-      territoryId: 'gremlin-woods',
-      name: 'Whispering Grove Sanctuary Shrine',
+    const store = useGameStore.getState();
+    store.healHeroine(50);
+    store.reachCheckpoint({
+      id: `${this.territoryId}-mid`,
+      territoryId: this.territoryId,
+      name: this.stageCfg.shrineName,
       description: 'Checkpoint activated and vitality restored.',
       x: this.checkpointX,
       y: this.checkpointY,
@@ -698,6 +800,19 @@ export class GremlinWoodsScene extends Phaser.Scene {
     });
 
     this.spawnFloatingText(this.shrine.x, this.shrine.y - 84, 'SHRINE SAVED!', '#E9C77B');
+
+    // Trigger Middle Story interlude automatically on reaching midpoint Shrine
+    const midFlag = `mid_${this.territoryId}`;
+    if (!store.storyFlags[midFlag]) {
+      this.time.delayedCall(350, () => {
+        if (useUIStore.getState().activeDialogue || useGameStore.getState().isPaused) return;
+        useGameStore.getState().setPaused(true);
+        useUIStore.getState().setDialogue(TERRITORY_STORIES[this.territoryId].mid, () => {
+          useGameStore.getState().setStoryFlag(midFlag, true);
+          useGameStore.getState().setPaused(false);
+        });
+      });
+    }
   }
 
   private spawnFloatingText(x: number, y: number, label: string, color: string) {
@@ -824,15 +939,21 @@ export class GremlinWoodsScene extends Phaser.Scene {
         useGameStore.getState().updateHeroine({ hp: 100, magic: 80 });
         if (this.bossTriggered && !this.bossDefeated) {
           this.bossHp = this.bossMaxHp;
+          const bossCfg = this.stageCfg.boss;
           useGameStore.getState().updateBoss({
-            id: 'hata-mirage',
-            name: 'HATA (Mirage)',
-            title: 'Gremlin Trickster Prototype',
+            id: bossCfg.id,
+            name: bossCfg.name,
+            title: bossCfg.title,
             hp: this.bossHp,
             maxHp: this.bossMaxHp,
             active: true,
+            portraitAssetId: bossCfg.portraitAssetId,
+            accentColor: bossCfg.accentColor,
           });
         }
+      }),
+      gameEventBus.on('UI:CHANGE_TERRITORY', ({ territoryId }) => {
+        this.scene.restart({ territoryId });
       }),
       gameEventBus.on('UI:MOVE_INPUT', ({ direction }) => {
         this.touchMoveDir = direction;

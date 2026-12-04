@@ -3,7 +3,7 @@ import { GameView } from '../types/game';
 import { DialogueSequence } from '../types/dialogue';
 import { audioService } from '../services/audioService';
 
-export type OverlayType = 
+export type OverlayType =
   | 'save-selection'
   | 'settings'
   | 'controls'
@@ -23,16 +23,16 @@ interface UIStoreState {
   overlayStack: OverlayType[];
   activeDialogue: DialogueSequence | null;
   activeDialogueIndex: number;
+  onDialogueComplete: (() => void) | null;
   isMobile: boolean;
   isPortrait: boolean;
 
-  // Actions
   setView: (view: GameView) => void;
   openOverlay: (overlay: NonNullable<OverlayType>) => void;
   closeOverlay: () => void;
   closeAllOverlays: () => void;
-  setDialogue: (dialogue: DialogueSequence | null) => void;
-  nextDialogue: () => boolean; // returns false if dialogue ended
+  setDialogue: (dialogue: DialogueSequence | null, onComplete?: () => void) => void;
+  nextDialogue: () => boolean;
   setIsMobile: (isMobile: boolean) => void;
   setIsPortrait: (isPortrait: boolean) => void;
 }
@@ -43,11 +43,12 @@ export const useUIStore = create<UIStoreState>((set, get) => ({
   overlayStack: [],
   activeDialogue: null,
   activeDialogueIndex: 0,
+  onDialogueComplete: null,
   isMobile: false,
   isPortrait: false,
 
   setView: (view) => {
-    set({ view, currentOverlay: null, overlayStack: [] });
+    set({ view, currentOverlay: null, overlayStack: [], activeDialogue: null, onDialogueComplete: null });
     if (view === 'main-menu') {
       audioService.playMusic('menu');
     } else if (view === 'gameplay') {
@@ -59,7 +60,7 @@ export const useUIStore = create<UIStoreState>((set, get) => ({
 
   openOverlay: (overlay) => {
     audioService.playSound('menu-open');
-    set(state => ({
+    set((state) => ({
       currentOverlay: overlay,
       overlayStack: state.currentOverlay ? [...state.overlayStack, state.currentOverlay] : state.overlayStack,
     }));
@@ -67,7 +68,7 @@ export const useUIStore = create<UIStoreState>((set, get) => ({
 
   closeOverlay: () => {
     audioService.playSound('menu-close');
-    set(state => {
+    set((state) => {
       const prevStack = [...state.overlayStack];
       const prevOverlay = prevStack.pop() || null;
       return {
@@ -79,28 +80,41 @@ export const useUIStore = create<UIStoreState>((set, get) => ({
 
   closeAllOverlays: () => {
     audioService.playSound('menu-close');
-    set({ currentOverlay: null, overlayStack: [] });
+    set({ currentOverlay: null, overlayStack: [], activeDialogue: null, onDialogueComplete: null });
   },
 
-  setDialogue: (dialogue) => {
+  setDialogue: (dialogue, onComplete) => {
+    const prevCallback = !dialogue ? get().onDialogueComplete : null;
     set({
       activeDialogue: dialogue,
       activeDialogueIndex: 0,
       currentOverlay: dialogue ? 'dialogue' : null,
+      onDialogueComplete: dialogue ? (onComplete ?? null) : null,
     });
+    if (!dialogue && prevCallback) {
+      prevCallback();
+    }
   },
 
   nextDialogue: () => {
-    const { activeDialogue, activeDialogueIndex } = get();
+    const { activeDialogue, activeDialogueIndex, onDialogueComplete } = get();
     if (!activeDialogue) return false;
 
     if (activeDialogueIndex + 1 < activeDialogue.nodes.length) {
       set({ activeDialogueIndex: activeDialogueIndex + 1 });
       return true;
-    } else {
-      set({ activeDialogue: null, activeDialogueIndex: 0, currentOverlay: null });
-      return false;
     }
+
+    set({
+      activeDialogue: null,
+      activeDialogueIndex: 0,
+      currentOverlay: null,
+      onDialogueComplete: null,
+    });
+    if (onDialogueComplete) {
+      onDialogueComplete();
+    }
+    return false;
   },
 
   setIsMobile: (isMobile) => set({ isMobile }),

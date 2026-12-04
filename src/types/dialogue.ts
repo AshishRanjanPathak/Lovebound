@@ -1,3 +1,5 @@
+import { TerritoryId } from './game';
+
 export type DialogueSpeaker = 'heroine' | 'princess' | 'hata' | 'bunny' | 'rishi' | 'narrator';
 
 export interface DialogueNode {
@@ -16,5 +18,7 @@ export interface DialogueNode {
 export interface DialogueSequence {
   id: string;
   title: string;
+  territoryId?: TerritoryId;
+  sceneMoment?: 'intro' | 'mid' | 'victory';
   nodes: DialogueNode[];
 }

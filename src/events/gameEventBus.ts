@@ -15,6 +15,7 @@ export interface GameEvents {
   'UI:COMPANION_ABILITY_INPUT': void;
   'UI:DOMINANCE_ULTIMATE_INPUT': void;
   'UI:UPDATE_GRAPHICS_SETTINGS': { screenShake: boolean; particlesEnabled: boolean };
+  'UI:CHANGE_TERRITORY': { territoryId: import('../types/game').TerritoryId };
 
   // Game -> UI
   'GAME:SCENE_READY': { territoryId: string; checkpointId: string };

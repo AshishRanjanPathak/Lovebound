@@ -4,13 +4,14 @@ import { useUIStore } from '../../stores/useUIStore';
 import { MissingAssetPlaceholder } from '../common/MissingAssetPlaceholder';
 import { VirtualControls } from './VirtualControls';
 import { Pause, Zap, Sparkles, MapPin, Skull } from 'lucide-react';
-import { SAMPLE_INTRO_DIALOGUE } from '../../data/dialogues';
+import { TERRITORY_STORIES } from '../../data/dialogues';
 
 export const GameHUD: React.FC = () => {
   const {
     heroine,
     companion,
     boss,
+    currentTerritoryId,
     currentTerritoryName,
     objectiveText,
     coins,
@@ -158,21 +159,48 @@ export const GameHUD: React.FC = () => {
         {/* Center Top: Boss Health Bar (always visible when fighting) OR Quest Banner (desktop) */}
         <div className="flex flex-1 justify-center min-w-0 px-1">
           {boss && boss.active ? (
-            <div className="pointer-events-auto w-full max-w-[210px] sm:max-w-xs p-1 sm:p-1.5 bg-love-midnight/90 border-2 border-emerald-400 shadow-[3px_3px_0_#101323] flex items-center gap-1.5 sm:gap-2">
-              <div className="w-7 h-7 sm:w-9 sm:h-9 shrink-0 border border-emerald-400 bg-black overflow-hidden">
-                <MissingAssetPlaceholder assetId="boss-hata-portrait" type="boss" className="w-full h-full" />
+            <div
+              data-testid="boss-health-bar"
+              className={`pointer-events-auto w-full max-w-[210px] sm:max-w-xs p-1 sm:p-1.5 bg-love-midnight/90 border-2 shadow-[3px_3px_0_#101323] flex items-center gap-1.5 sm:gap-2 ${
+                boss.accentColor === 'fuchsia'
+                  ? 'border-fuchsia-400'
+                  : boss.accentColor === 'amber'
+                    ? 'border-amber-400'
+                    : 'border-emerald-400'
+              }`}
+            >
+              <div className="w-7 h-7 sm:w-9 sm:h-9 shrink-0 border border-love-cream/60 bg-black overflow-hidden">
+                <MissingAssetPlaceholder
+                  assetId={boss.portraitAssetId || 'boss-hata-portrait'}
+                  type="boss"
+                  className="w-full h-full"
+                />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between text-[7px] sm:text-[8px] font-pixel-display text-emerald-300 mb-0.5 gap-1">
+                <div
+                  className={`flex items-center justify-between text-[7px] sm:text-[8px] font-pixel-display mb-0.5 gap-1 ${
+                    boss.accentColor === 'fuchsia'
+                      ? 'text-fuchsia-300'
+                      : boss.accentColor === 'amber'
+                        ? 'text-amber-300'
+                        : 'text-emerald-300'
+                  }`}
+                >
                   <span className="flex items-center gap-1 truncate">
-                    <Skull className="w-3 h-3 text-emerald-400 shrink-0" />
+                    <Skull className="w-3 h-3 shrink-0" />
                     <span className="truncate">{boss.name.toUpperCase()}</span>
                   </span>
                   <span className="shrink-0">{boss.hp}/{boss.maxHp}</span>
                 </div>
-                <div className="w-full h-2 sm:h-2.5 bg-black border border-emerald-400 p-[1px]">
+                <div className="w-full h-2 sm:h-2.5 bg-black border border-love-cream/50 p-[1px]">
                   <div
-                    className="h-full bg-emerald-400 transition-all duration-100"
+                    className={`h-full transition-all duration-100 ${
+                      boss.accentColor === 'fuchsia'
+                        ? 'bg-fuchsia-400'
+                        : boss.accentColor === 'amber'
+                          ? 'bg-amber-400'
+                          : 'bg-emerald-400'
+                    }`}
                     style={{ width: `${bossHpPercent}%` }}
                   />
                 </div>
@@ -190,7 +218,10 @@ export const GameHUD: React.FC = () => {
         {/* Top-Right: Story Dialogue + Territory + Pause */}
         <div className="pointer-events-auto flex items-center gap-1.5 shrink-0">
           <button
-            onClick={() => setDialogue(SAMPLE_INTRO_DIALOGUE)}
+            onClick={() => {
+              setPaused(true);
+              setDialogue(TERRITORY_STORIES[currentTerritoryId].intro, () => setPaused(false));
+            }}
             className="flex items-center gap-1 px-2 py-1.5 sm:px-2.5 sm:py-2 bg-love-midnight/85 border-2 border-love-gold text-[7px] sm:text-[8px] font-pixel-display text-love-gold shadow-[2px_2px_0_#101323] hover:bg-love-gold hover:text-love-midnight"
             title="Play Story Dialogue"
           >

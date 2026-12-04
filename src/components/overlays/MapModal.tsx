@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ModalWrapper } from '../common/ModalWrapper';
 import { MissingAssetPlaceholder } from '../common/MissingAssetPlaceholder';
+import { FantasyButton } from '../common/FantasyButton';
 import { TERRITORIES_DATA } from '../../data/territories';
+import { useGameStore } from '../../stores/useGameStore';
 import { TerritoryInfo } from '../../types/game';
-import { MapPin, Lock, Skull, CheckCircle2, Compass } from 'lucide-react';
+import { MapPin, Lock, Skull, CheckCircle2, Compass, ArrowRight } from 'lucide-react';
 import { audioService } from '../../services/audioService';
 
 interface MapModalProps {
@@ -12,7 +14,13 @@ interface MapModalProps {
 }
 
 export const MapModal: React.FC<MapModalProps> = ({ isOpen, onClose }) => {
+  const { currentTerritoryId, unlockedTerritories, completedTerritories, travelToTerritory } = useGameStore();
   const [selectedTerritory, setSelectedTerritory] = useState<TerritoryInfo>(TERRITORIES_DATA[0]);
+
+  useEffect(() => {
+    const active = TERRITORIES_DATA.find((t) => t.id === currentTerritoryId);
+    if (active) setSelectedTerritory(active);
+  }, [currentTerritoryId, isOpen]);
 
   const bossPortraitId = (bossName: string) => {
     switch (bossName) {
@@ -25,31 +33,26 @@ export const MapModal: React.FC<MapModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  const territoryBgId = (id: string) => {
-    switch (id) {
-      case 'gremlin-woods':
-        return 'env-gremlin-woods-bg';
-      case 'enchanted-district':
-        return 'env-enchanted-district-bg';
-      default:
-        return 'env-greedlands-bg';
-    }
-  };
+  const territoryBgId = (id: string) => `env-${id}-bg`;
+
+  const selectedUnlocked = unlockedTerritories.includes(selectedTerritory.id) || selectedTerritory.id === 'gremlin-woods';
 
   return (
     <ModalWrapper
       isOpen={isOpen}
       onClose={onClose}
       title="WORLD MAP"
-      subtitle="The Three 16-Bit Realms of LOVEBOUND"
+      subtitle="The Three Realms of LOVEBOUND"
       maxWidth="max-w-4xl"
     >
       <div className="space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {TERRITORIES_DATA.map((terr) => {
             const isSelected = selectedTerritory.id === terr.id;
-            const isCurrent = terr.status === 'current';
-            const isLocked = terr.status === 'locked';
+            const isCurrent = terr.id === currentTerritoryId;
+            const isCompleted = completedTerritories.includes(terr.id);
+            const isUnlocked = unlockedTerritories.includes(terr.id) || terr.id === 'gremlin-woods';
+            const statusText = isCurrent ? 'ACTIVE' : isCompleted ? 'CLEARED' : isUnlocked ? 'OPEN' : 'SEALED';
 
             return (
               <div
@@ -59,16 +62,15 @@ export const MapModal: React.FC<MapModalProps> = ({ isOpen, onClose }) => {
                   setSelectedTerritory(terr);
                 }}
                 className={`relative p-3 flex flex-col justify-between cursor-pointer ${
-                  isSelected ? 'pixel-box-pink' : isLocked ? 'pixel-box opacity-65' : 'pixel-box'
+                  isSelected ? 'pixel-box-pink' : !isUnlocked ? 'pixel-box opacity-65' : 'pixel-box'
                 }`}
               >
                 <div className="flex items-center justify-between pb-2 border-b-2 border-love-secondaryPurple/40">
                   <div className="flex items-center gap-1.5">
                     {isCurrent && <MapPin className="w-3.5 h-3.5 text-love-pink animate-bounce" />}
-                    {isLocked && <Lock className="w-3.5 h-3.5 text-love-cream/50" />}
-                    <span className="font-pixel-display text-[9px] text-love-cream">
-                      {isCurrent ? 'ACTIVE' : isLocked ? 'SEALED' : 'OPEN'}
-                    </span>
+                    {!isCurrent && isCompleted && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
+                    {!isUnlocked && <Lock className="w-3.5 h-3.5 text-love-cream/50" />}
+                    <span className="font-pixel-display text-[9px] text-love-cream">{statusText}</span>
                   </div>
                   <span className="text-[9px] font-pixel-display text-love-gold">
                     LV.{terr.recommendedLevel}+
@@ -123,18 +125,26 @@ export const MapModal: React.FC<MapModalProps> = ({ isOpen, onClose }) => {
                   Guardian: <strong className="text-love-gold">{selectedTerritory.bossName}</strong> &bull; {selectedTerritory.bossTitle}
                 </p>
               </div>
+
+              {selectedTerritory.id !== currentTerritoryId && (
+                <FantasyButton
+                  variant={selectedUnlocked ? 'gold' : 'secondary'}
+                  size="sm"
+                  disabled={!selectedUnlocked}
+                  icon={selectedUnlocked ? <ArrowRight className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                  onClick={() => {
+                    if (selectedUnlocked) {
+                      audioService.playSound('button-click');
+                      travelToTerritory(selectedTerritory.id);
+                    }
+                  }}
+                >
+                  {selectedUnlocked ? 'TRAVEL HERE' : 'DEFEAT PREVIOUS BOSS'}
+                </FantasyButton>
+              )}
             </div>
 
-            <p className="text-xs text-love-cream/90 leading-relaxed">
-              {selectedTerritory.description}
-            </p>
-
-            {selectedTerritory.id === 'gremlin-woods' && (
-              <div className="p-2.5 bg-love-midnight border border-love-pink flex items-center gap-2 text-xs text-love-cream">
-                <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0" />
-                <span>Whispering Grove Sanctuary Shrine (Active Checkpoint)</span>
-              </div>
-            )}
+            <p className="text-xs text-love-cream/90 leading-relaxed">{selectedTerritory.description}</p>
           </div>
         </div>
       </div>

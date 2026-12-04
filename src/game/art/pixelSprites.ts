@@ -431,6 +431,124 @@ function drawHataBossFrame(ctx: CanvasRenderingContext2D, ox: number, oy: number
 }
 
 // ============================================================================
+// HI-BIT 96x96 BUNNY ENCHANTRESS BOSS (4 frames, facing RIGHT)
+// ============================================================================
+
+function drawBunnyBossFrame(ctx: CanvasRenderingContext2D, ox: number, oy: number, frame: number) {
+  const hover = [0, -2, -3, -1][frame];
+  const cloakWave = [-3, 0, 3, 1][frame];
+  const cx = ox + 46;
+  const cy = oy + 49 + hover;
+
+  // Flowing magenta-crimson silk ribbon cape
+  pxLine(ctx, cx - 8, cy - 10, cx - 26 + cloakWave, cy + 28, 10, '#831843');
+  pxLine(ctx, cx - 5, cy - 8, cx - 18 + cloakWave, cy + 31, 8, '#BE185D');
+  pxLine(ctx, cx - 12 + cloakWave, cy + 20, cx - 22 + cloakWave, cy + 34, 4, '#F472B6');
+
+  // Sculpted gown & billowing silk skirt
+  pxEllipse(ctx, cx - 1, cy + 16, 15, 16, '#500724');
+  pxEllipse(ctx, cx, cy + 15, 13, 14, '#9D174D');
+  pxEllipse(ctx, cx + 2, cy + 14, 9, 12, '#EC4899');
+  pxLine(ctx, cx - 3, cy + 6, cx - 6, cy + 27, 2, '#FBCFE8');
+  px(ctx, cx - 7, cy + 4, 14, 3, '#E9C77B');
+
+  // Slim bodice & pale shoulders
+  pxEllipse(ctx, cx, cy - 3, 8, 9, '#9D174D');
+  px(ctx, cx - 4, cy - 8, 8, 6, '#EC4899');
+  px(ctx, cx - 2, cy - 14, 4, 6, '#FFE0C8');
+
+  // High tall bunny ears + silver-lilac flowing hair
+  pxLine(ctx, cx - 6, cy - 14, cx - 16 + cloakWave, cy + 4, 7, '#6D28D9');
+  pxLine(ctx, cx - 5, cy - 12, cx - 12 + cloakWave, cy + 2, 4, '#C4B5FD');
+  pxLine(ctx, cx - 3, cy - 23, cx - 8, cy - 41, 5, '#4C1D95');
+  pxLine(ctx, cx - 3, cy - 24, cx - 7, cy - 39, 3, '#F472B6');
+  pxLine(ctx, cx + 3, cy - 23, cx + 8, cy - 42, 5, '#6D28D9');
+  pxLine(ctx, cx + 3, cy - 24, cx + 7, cy - 40, 2, '#FBCFE8');
+
+  // Face & alluring rose eyes
+  pxEllipse(ctx, cx + 1, cy - 17, 8, 8, '#E8B89A');
+  pxEllipse(ctx, cx + 2, cy - 18, 7, 7, '#FFE0C8');
+  px(ctx, cx + 2, cy - 19, 3, 3, '#101323');
+  px(ctx, cx + 3, cy - 18, 2, 2, '#EC4899');
+  px(ctx, cx + 6, cy - 19, 2, 3, '#EC4899');
+  pxEllipse(ctx, cx + 1, cy - 22, 8, 4, '#7C3AED');
+  px(ctx, cx - 2, cy - 24, 7, 2, '#DDD6FE');
+
+  // Enchantress crystal scepter held forward
+  pxLine(ctx, cx + 5, cy - 4, cx + 24, cy - 18, 2, '#E9C77B');
+  pxLine(ctx, cx + 14, cy + 20, cx + 24, cy - 18, 2, '#B8863B');
+  pxEllipse(ctx, cx + 26, cy - 21, 7, 7, '#8B5CF6');
+  pxEllipse(ctx, cx + 26, cy - 21, 5, 5, '#FF79B7');
+
+  applyRegionOutline(ctx, ox, oy, 96, 96);
+
+  pxEllipse(ctx, cx + 26, cy - 21, 2, 2, '#FFF4EB');
+  px(ctx, cx + 31, cy - 27, 2, 2, '#F49AC2');
+}
+
+// ============================================================================
+// HI-BIT 112x112 RISHI BOAR TITAN BOSS (4 frames, facing RIGHT)
+// ============================================================================
+
+function drawRishiBossFrame(ctx: CanvasRenderingContext2D, ox: number, oy: number, frame: number) {
+  const breathe = frame === 1 || frame === 2 ? -2 : 0;
+  const slamOffset = frame === 2 ? -4 : frame === 3 ? 2 : 0;
+  const cx = ox + 48;
+  const footY = oy + 105;
+
+  // Heavy greaves & armored stance legs
+  pxLine(ctx, cx - 14, footY - 22, cx - 18, footY - 2, 11, '#1C1917');
+  pxLine(ctx, cx + 10, footY - 22, cx + 14, footY - 2, 11, '#292524');
+  px(ctx, cx - 22, footY - 9, 14, 5, '#B8863B');
+  px(ctx, cx + 8, footY - 9, 14, 5, '#E9C77B');
+
+  // Massive armored black-boar torso & crimson waist sash
+  pxEllipse(ctx, cx - 2, oy + 62 + breathe, 24, 24, '#1C1917');
+  pxEllipse(ctx, cx, oy + 60 + breathe, 21, 20, '#292524');
+  pxEllipse(ctx, cx + 4, oy + 58 + breathe, 15, 14, '#44403C');
+  px(ctx, cx - 18, oy + 72 + breathe, 36, 5, '#991B1B');
+  px(ctx, cx - 6, oy + 71 + breathe, 12, 7, '#E9C77B');
+
+  // Forged spiked golden pauldrons
+  pxEllipse(ctx, cx - 18, oy + 46 + breathe, 11, 8, '#B8863B');
+  pxEllipse(ctx, cx - 16, oy + 44 + breathe, 9, 6, '#E9C77B');
+  pxEllipse(ctx, cx + 12, oy + 46 + breathe, 11, 8, '#B8863B');
+  pxEllipse(ctx, cx + 14, oy + 44 + breathe, 9, 6, '#E9C77B');
+
+  // Menacing boar head, glowing crimson eye & huge curved ivory tusks
+  pxEllipse(ctx, cx + 4, oy + 32 + breathe, 16, 14, '#1C1917');
+  pxEllipse(ctx, cx + 6, oy + 31 + breathe, 14, 12, '#292524');
+  px(ctx, cx + 12, oy + 26 + breathe, 6, 3, '#EF4444');
+  px(ctx, cx + 15, oy + 26 + breathe, 2, 2, '#FDE047');
+  // Broad snout & sweeping tusks
+  pxEllipse(ctx, cx + 18, oy + 34 + breathe, 7, 5, '#44403C');
+  pxLine(ctx, cx + 15, oy + 38 + breathe, cx + 28, oy + 24 + breathe, 4, '#D6D3D1');
+  pxLine(ctx, cx + 16, oy + 37 + breathe, cx + 27, oy + 25 + breathe, 2, '#FFF4EB');
+  // Crowned iron warband
+  px(ctx, cx - 4, oy + 18 + breathe, 16, 4, '#E9C77B');
+
+  // ENORMOUS COLOSSAL CARVED STONE LAW TABLET held forward
+  const tx = cx + 22;
+  const ty = oy + 28 + slamOffset;
+  px(ctx, tx, ty, 28, 62, '#3F3F46');
+  px(ctx, tx + 2, ty + 2, 24, 58, '#52525B');
+  px(ctx, tx + 2, ty + 2, 24, 4, '#E9C77B');
+  px(ctx, tx + 2, ty + 56, 24, 4, '#B8863B');
+  // Glowing golden/crimson etched runes down the tablet face
+  px(ctx, tx + 7, ty + 14, 14, 3, '#E9C77B');
+  px(ctx, tx + 12, ty + 14, 4, 24, '#E9C77B');
+  px(ctx, tx + 8, ty + 28, 12, 3, '#EF4444');
+  px(ctx, tx + 6, ty + 42, 16, 3, '#E9C77B');
+
+  // Heavy clawed hand gripping tablet edge
+  pxEllipse(ctx, tx + 2, ty + 32, 6, 6, '#292524');
+
+  applyRegionOutline(ctx, ox, oy, 112, 112);
+
+  px(ctx, cx + 15, oy + 26 + breathe, 2, 2, '#FFF4EB');
+}
+
+// ============================================================================
 // HI-BIT ENVIRONMENT TILES, ARCHITECTURE & PROPS (1:1 for 640x360)
 // ============================================================================
 
@@ -653,7 +771,10 @@ function drawLightBloom(ctx: CanvasRenderingContext2D) {
   ctx.fillRect(0, 0, 128, 128);
 }
 
-function drawGemItem(ctx: CanvasRenderingContext2D, kind: 'shard' | 'heart' | 'bolt-pink' | 'bolt-violet' | 'gremlin-orb') {
+function drawGemItem(
+  ctx: CanvasRenderingContext2D,
+  kind: 'shard' | 'heart' | 'bolt-pink' | 'bolt-violet' | 'gremlin-orb' | 'enchanted-orb' | 'rishi-shard'
+) {
   if (kind === 'shard') {
     // 4-point faceted star crystal jewel
     for (let dy = -7; dy <= 7; dy++) {
@@ -678,6 +799,16 @@ function drawGemItem(ctx: CanvasRenderingContext2D, kind: 'shard' | 'heart' | 'b
     pxEllipse(ctx, 9, 9, 4, 4, '#34D399');
     px(ctx, 7, 7, 3, 3, '#FFF4EB');
     applyRegionOutline(ctx, 0, 0, 18, 18);
+  } else if (kind === 'enchanted-orb') {
+    pxEllipse(ctx, 10, 10, 7, 7, '#6D28D9');
+    pxEllipse(ctx, 10, 10, 5, 5, '#EC4899');
+    px(ctx, 8, 8, 4, 4, '#FFF4EB');
+    applyRegionOutline(ctx, 0, 0, 20, 20);
+  } else if (kind === 'rishi-shard') {
+    pxLine(ctx, 11, 2, 11, 20, 6, '#B8863B');
+    pxLine(ctx, 4, 11, 18, 11, 5, '#E9C77B');
+    px(ctx, 9, 8, 4, 6, '#EF4444');
+    applyRegionOutline(ctx, 0, 0, 22, 22);
   } else {
     const cMain = kind === 'bolt-violet' ? '#8B5CF6' : '#FF79B7';
     const cDark = kind === 'bolt-violet' ? '#5125A8' : '#8F2961';
@@ -715,13 +846,17 @@ export function registerRetroPixelTextures(scene: Phaser.Scene) {
   // 3. Gremlin Imp (48x48, 4 frames)
   registerCanvasSheet(scene, 'gremlin-imp-sheet', 48, 48, 4, drawGremlinImpFrame);
 
-  // 4. HATA Boss (96x96, 4 frames)
+  // 4. Stage Bosses: HATA (96x96), BUNNY (96x96), RISHI (112x112)
   registerCanvasSheet(scene, 'hata-boss-sheet', 96, 96, 4, drawHataBossFrame);
+  registerCanvasSheet(scene, 'bunny-boss-sheet', 96, 96, 4, drawBunnyBossFrame);
+  registerCanvasSheet(scene, 'rishi-boss-sheet', 112, 112, 4, drawRishiBossFrame);
 
   // 5. Projectiles, Slash Arcs & Pickups
   registerSingleTexture(scene, 'magic-bolt-pink', 20, 20, (ctx) => drawGemItem(ctx, 'bolt-pink'));
   registerSingleTexture(scene, 'magic-bolt-violet', 20, 20, (ctx) => drawGemItem(ctx, 'bolt-violet'));
   registerSingleTexture(scene, 'gremlin-orb', 18, 18, (ctx) => drawGemItem(ctx, 'gremlin-orb'));
+  registerSingleTexture(scene, 'enchanted-orb', 20, 20, (ctx) => drawGemItem(ctx, 'enchanted-orb'));
+  registerSingleTexture(scene, 'rishi-shard', 22, 22, (ctx) => drawGemItem(ctx, 'rishi-shard'));
   registerSingleTexture(scene, 'star-shard', 20, 20, (ctx) => drawGemItem(ctx, 'shard'));
   registerSingleTexture(scene, 'heart-pickup', 20, 20, (ctx) => drawGemItem(ctx, 'heart'));
   registerSingleTexture(scene, 'magic-slash-pink', 56, 56, (ctx) =>
@@ -877,6 +1012,26 @@ export function registerRetroAnimations(scene: Phaser.Scene) {
       key: 'hata-boss-hover',
       frames: scene.anims.generateFrameNumbers('hata-boss-sheet', { frames: bFrames }),
       frameRate: 6,
+      repeat: -1,
+    });
+  }
+
+  if (!scene.anims.exists('bunny-boss-hover')) {
+    const bunnyFrames = clampFrames(scene, 'bunny-boss-sheet', [0, 1, 2, 3]);
+    scene.anims.create({
+      key: 'bunny-boss-hover',
+      frames: scene.anims.generateFrameNumbers('bunny-boss-sheet', { frames: bunnyFrames }),
+      frameRate: 7,
+      repeat: -1,
+    });
+  }
+
+  if (!scene.anims.exists('rishi-boss-hover')) {
+    const rishiFrames = clampFrames(scene, 'rishi-boss-sheet', [0, 1, 2, 3]);
+    scene.anims.create({
+      key: 'rishi-boss-hover',
+      frames: scene.anims.generateFrameNumbers('rishi-boss-sheet', { frames: rishiFrames }),
+      frameRate: 5,
       repeat: -1,
     });
   }

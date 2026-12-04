@@ -57,6 +57,8 @@ export interface BossStatus {
   hp: number;
   maxHp: number;
   active: boolean;
+  portraitAssetId?: string;
+  accentColor?: 'emerald' | 'fuchsia' | 'amber';
 }
 
 export type GameView = 

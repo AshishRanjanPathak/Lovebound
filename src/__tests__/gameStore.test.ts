@@ -58,4 +58,23 @@ describe('useGameStore', () => {
     expect(useGameStore.getState().boss?.active).toBe(true);
     expect(useGameStore.getState().boss?.hp).toBe(260);
   });
+
+  it('unlocks subsequent realms on boss defeat and travels between domains', () => {
+    const store = useGameStore.getState();
+    store.completeTerritoryStage('gremlin-woods');
+    expect(useGameStore.getState().completedTerritories).toContain('gremlin-woods');
+    expect(useGameStore.getState().unlockedTerritories).toContain('enchanted-district');
+    expect(useGameStore.getState().lastDefeatedStage?.nextTerritoryId).toBe('enchanted-district');
+
+    store.travelToTerritory('enchanted-district');
+    expect(useGameStore.getState().currentTerritoryId).toBe('enchanted-district');
+    expect(useGameStore.getState().currentTerritoryName).toBe('Enchanted District');
+
+    store.completeTerritoryStage('enchanted-district');
+    expect(useGameStore.getState().unlockedTerritories).toContain('greedlands');
+    expect(useGameStore.getState().lastDefeatedStage?.nextTerritoryId).toBe('greedlands');
+
+    store.completeTerritoryStage('greedlands');
+    expect(useGameStore.getState().lastDefeatedStage?.nextTerritoryId).toBeNull();
+  });
 });

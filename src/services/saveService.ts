@@ -189,7 +189,7 @@ class SaveService {
       inventoryItemIds: ['staff-of-love', 'heart-potion-sm', 'princess-ribbon'],
       unlockedTerritories: ['gremlin-woods'],
       activatedCheckpoints: ['whispering-grove'],
-      storyFlags: { intro_dialogue_seen: true },
+      storyFlags: {},
       coins: 150,
       shards: 12
     };
