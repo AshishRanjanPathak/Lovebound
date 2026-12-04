@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 
 export class Heroine extends Phaser.Physics.Arcade.Sprite {
-  private moveSpeed = 138;
-  private jumpPower = -275;
+  private moveSpeed = 195;
+  private jumpPower = -375;
   private isDodging = false;
   private isAttacking = false;
   private isDominance = false;
   private isInvulnerable = false;
+  private wasOnGround = true;
   private lastFired = 0;
   private projectiles: Phaser.Physics.Arcade.Group;
   private auraFx: Phaser.FX.Glow | null = null;
@@ -18,13 +19,20 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
 
     this.projectiles = projectiles;
 
-    this.setScale(1.65);
+    this.setScale(1);
     this.setCollideWorldBounds(true);
-    const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setSize(12, 20);
-    body.setOffset(6, 3);
+    this.syncBodyToFrame();
     this.setDepth(10);
     this.play('heroine-normal-idle');
+  }
+
+  private syncBodyToFrame() {
+    const body = this.body as Phaser.Physics.Arcade.Body;
+    if (!body) return;
+    const fw = this.width || 72;
+    const fh = this.height || 72;
+    body.setSize(Math.round(fw * 0.36), Math.round(fh * 0.72));
+    body.setOffset(Math.round(fw * 0.32), Math.round(fh * 0.25));
   }
 
   public moveLeft() {
@@ -48,6 +56,14 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
     const body = this.body as Phaser.Physics.Arcade.Body;
     if (body && (body.touching.down || body.blocked.down)) {
       this.setVelocityY(this.jumpPower);
+      this.scene.tweens.add({
+        targets: this,
+        scaleX: this.baseScale() * 0.9,
+        scaleY: this.baseScale() * 1.12,
+        duration: 90,
+        yoyo: true,
+        ease: 'Quad.easeOut',
+      });
       return true;
     }
     return false;
@@ -58,17 +74,16 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
     this.isDodging = true;
     this.isInvulnerable = true;
     const direction = this.flipX ? -1 : 1;
-    this.setVelocityX(direction * 255);
-    this.setAlpha(0.68);
+    this.setVelocityX(direction * 360);
+    this.setAlpha(0.72);
 
-    // 16-bit dash afterimage ghost
     const ghost = this.scene.add.sprite(
       this.x,
       this.y,
       this.isDominance ? 'heroine-enraged-sheet' : 'heroine-normal-sheet',
-      7
+      Math.min(10, (this.texture.frameTotal ?? 2) - 2)
     );
-    ghost.setScale(this.scaleX);
+    ghost.setScale(this.scaleX, this.scaleY);
     ghost.setFlipX(this.flipX);
     ghost.setAlpha(0.45);
     ghost.setTint(this.isDominance ? 0x8b5cf6 : 0xff79b7);
@@ -76,7 +91,7 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
     this.scene.tweens.add({
       targets: ghost,
       alpha: 0,
-      duration: 220,
+      duration: 210,
       onComplete: () => ghost.destroy(),
     });
 
@@ -97,25 +112,25 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
     this.triggerAttackAnim();
 
     const texture = this.isDominance ? 'magic-bolt-violet' : 'magic-bolt-pink';
-    const spawnX = this.x + (this.flipX ? -18 : 18);
-    const bolt = this.projectiles.get(spawnX, this.y - 3, texture) as Phaser.Physics.Arcade.Sprite | null;
+    const spawnX = this.x + (this.flipX ? -26 : 26);
+    const bolt = this.projectiles.get(spawnX, this.y - 4, texture) as Phaser.Physics.Arcade.Sprite | null;
 
     if (bolt) {
       bolt.setActive(true);
       bolt.setVisible(true);
       bolt.setTexture(texture);
-      bolt.setScale(1.35);
+      bolt.setScale(1);
       bolt.setDepth(11);
       if (this.scene.game.renderer.type === Phaser.WEBGL && bolt.preFX && bolt.preFX.list.length === 0) {
-        bolt.preFX.addGlow(this.isDominance ? 0x8b5cf6 : 0xff79b7, 2, 0, false, 0.25, 8);
+        bolt.preFX.addGlow(this.isDominance ? 0x8b5cf6 : 0xff79b7, 2.2, 0, false, 0.25, 8);
       }
       const body = bolt.body as Phaser.Physics.Arcade.Body;
       if (body) {
         body.enable = true;
         body.setAllowGravity(false);
-        body.setSize(10, 10);
+        body.setSize(14, 14);
       }
-      const speed = this.isDominance ? 300 : 235;
+      const speed = this.isDominance ? 420 : 340;
       bolt.setVelocityX(this.flipX ? -speed : speed);
       bolt.setVelocityY(0);
 
@@ -137,20 +152,25 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
     this.triggerAttackAnim();
 
     const dir = this.flipX ? -1 : 1;
-    const hitX = this.x + dir * 22;
+    const hitX = this.x + dir * 34;
     const hitY = this.y - 4;
 
-    // 16-bit crisp pixel crescent slash
-    const slash = this.scene.add.graphics();
+    const slashTex = this.isDominance ? 'magic-slash-violet' : 'magic-slash-pink';
+    const slash = this.scene.add.sprite(hitX, hitY, slashTex);
+    slash.setFlipX(this.flipX);
+    slash.setScale(0.8);
     slash.setDepth(12);
-    slash.fillStyle(this.isDominance ? 0x8b5cf6 : 0xff79b7, 0.92);
-    slash.fillRect(hitX - 6, hitY - 12, 12, 24);
-    slash.fillStyle(0xfff4eb, 1);
-    slash.fillRect(hitX + (dir * 3) - 2, hitY - 9, 4, 18);
+    this.scene.tweens.add({
+      targets: slash,
+      scaleX: 1.15,
+      scaleY: 1.15,
+      alpha: 0,
+      duration: 140,
+      ease: 'Cubic.easeOut',
+      onComplete: () => slash.destroy(),
+    });
 
-    this.scene.time.delayedCall(120, () => slash.destroy());
-
-    return new Phaser.Geom.Rectangle(hitX - 15, hitY - 16, 30, 32);
+    return new Phaser.Geom.Rectangle(hitX - 24, hitY - 26, 48, 52);
   }
 
   private triggerAttackAnim() {
@@ -160,10 +180,28 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
     });
   }
 
+  private baseScale(): number {
+    return this.isDominance ? 1.06 : 1;
+  }
+
   public updateAnimation() {
     const prefix = this.isDominance ? 'heroine-enraged' : 'heroine-normal';
     const body = this.body as Phaser.Physics.Arcade.Body;
-    const onGround = body && (body.touching.down || body.blocked.down);
+    const onGround = Boolean(body && (body.touching.down || body.blocked.down));
+
+    // Landing squash-and-stretch feedback
+    if (!this.wasOnGround && onGround) {
+      const s = this.baseScale();
+      this.setScale(s * 1.12, s * 0.88);
+      this.scene.tweens.add({
+        targets: this,
+        scaleX: s,
+        scaleY: s,
+        duration: 110,
+        ease: 'Quad.easeOut',
+      });
+    }
+    this.wasOnGround = onGround;
 
     if (this.isDodging) {
       this.play(`${prefix}-dodge`, true);
@@ -204,8 +242,10 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
   public setDominanceMode(active: boolean) {
     this.isDominance = active;
     this.setTexture(active ? 'heroine-enraged-sheet' : 'heroine-normal-sheet', 0);
-    this.setScale(active ? 1.8 : 1.65);
-    this.moveSpeed = active ? 175 : 138;
+    const s = this.baseScale();
+    this.setScale(s);
+    this.syncBodyToFrame();
+    this.moveSpeed = active ? 245 : 195;
 
     if (this.scene.game.renderer.type === Phaser.WEBGL && this.preFX) {
       if (this.auraFx) {
@@ -213,7 +253,7 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
         this.auraFx = null;
       }
       if (active) {
-        this.auraFx = this.preFX.addGlow(0x8b5cf6, 3, 0, false, 0.2, 10);
+        this.auraFx = this.preFX.addGlow(0x8b5cf6, 2.5, 0, false, 0.2, 10);
       }
     }
   }

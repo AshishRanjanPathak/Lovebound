@@ -32,7 +32,15 @@ export const GameHUD: React.FC = () => {
   const bossHpPercent = boss ? Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100)) : 0;
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-30 flex flex-col justify-start p-2 sm:p-3 select-none overflow-hidden">
+    <div
+      className="absolute inset-0 pointer-events-none z-30 flex flex-col justify-start select-none overflow-hidden"
+      style={{
+        paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
+        paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
+        paddingTop: 'max(0.625rem, env(safe-area-inset-top))',
+        paddingBottom: '0.5rem',
+      }}
+    >
       {/* Top Row: Compact Status Strip + Boss/Objective + Controls */}
       <div className="flex items-start justify-between w-full gap-1.5 sm:gap-2">
         {/* Top-Left: Astraea Vitals + Elinore Dominance Pill (side by side, ultra compact on mobile) */}

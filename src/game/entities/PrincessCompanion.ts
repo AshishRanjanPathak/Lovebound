@@ -9,7 +9,7 @@ export class PrincessCompanion extends Phaser.GameObjects.Sprite {
     super(scene, x, y, 'princess-sheet', 0);
     scene.add.existing(this);
     this.target = target;
-    this.setScale(1.45);
+    this.setScale(1);
     this.setDepth(9);
     this.play('princess-float');
   }
@@ -17,8 +17,8 @@ export class PrincessCompanion extends Phaser.GameObjects.Sprite {
   public update(time: number, _delta: number) {
     if (!this.target || !this.target.active) return;
 
-    const targetX = this.target.x + (this.target.flipX ? 28 : -28);
-    const targetY = this.target.y - 16 + Math.round(Math.sin(time * 0.005) * 4);
+    const targetX = this.target.x + (this.target.flipX ? 46 : -46);
+    const targetY = this.target.y - 16 + Math.round(Math.sin(time * 0.005) * 5);
 
     this.x = Phaser.Math.Linear(this.x, targetX, 0.09);
     this.y = Phaser.Math.Linear(this.y, targetY, 0.09);
@@ -28,11 +28,10 @@ export class PrincessCompanion extends Phaser.GameObjects.Sprite {
       this.shieldGraphics.clear();
       const px = Math.round(this.target.x);
       const py = Math.round(this.target.y);
-      // 16-bit pixel octagon-like starlight shield around enlarged Heroine
       this.shieldGraphics.lineStyle(2, 0xe9c77b, 0.9);
-      this.shieldGraphics.strokeRect(px - 22, py - 24, 44, 48);
+      this.shieldGraphics.strokeRect(px - 32, py - 34, 64, 68);
       this.shieldGraphics.lineStyle(1, 0xff79b7, 0.75);
-      this.shieldGraphics.strokeRect(px - 25, py - 27, 50, 54);
+      this.shieldGraphics.strokeRect(px - 36, py - 38, 72, 76);
     }
   }
 

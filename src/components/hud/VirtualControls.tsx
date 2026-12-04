@@ -97,7 +97,14 @@ export const VirtualControls: React.FC = () => {
   };
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-20 flex justify-between items-end p-2 sm:p-4 select-none touch-none">
+    <div
+      className="absolute inset-0 pointer-events-none z-20 flex justify-between items-end pt-2 select-none touch-none"
+      style={{
+        paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
+        paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
+        paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
+      }}
+    >
       {/* Left: Semi-transparent NippleJS Analog Joystick */}
       <div
         ref={joystickZoneRef}

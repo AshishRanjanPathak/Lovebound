@@ -8,8 +8,8 @@ import { useSettingsStore } from '../../stores/useSettingsStore';
 import { audioService } from '../../services/audioService';
 import { LOGICAL_WIDTH, LOGICAL_HEIGHT } from '../config/phaserConfig';
 
-const WORLD_WIDTH = 1600;
-const FLOOR_Y = 184;
+const WORLD_WIDTH = 2400;
+const FLOOR_Y = 296;
 
 interface EnemyData {
   hp: number;
@@ -18,11 +18,14 @@ interface EnemyData {
   maxX: number;
   speed: number;
   dir: number;
+  shadow?: Phaser.GameObjects.Ellipse;
 }
 
 export class GremlinWoodsScene extends Phaser.Scene {
   private heroine!: Heroine;
+  private heroineShadow!: Phaser.GameObjects.Ellipse;
   private companion!: PrincessCompanion;
+  private companionShadow!: Phaser.GameObjects.Ellipse;
   private platforms!: Phaser.Physics.Arcade.StaticGroup;
   private projectiles!: Phaser.Physics.Arcade.Group;
   private enemyOrbs!: Phaser.Physics.Arcade.Group;
@@ -30,8 +33,9 @@ export class GremlinWoodsScene extends Phaser.Scene {
   private collectibles!: Phaser.Physics.Arcade.Group;
   private shrine!: Phaser.Physics.Arcade.Sprite;
   private shrineActivated = false;
-  private checkpointX = 64;
-  private checkpointY = 154;
+  private hitstopActive = false;
+  private checkpointX = 110;
+  private checkpointY = 252;
 
   // Boss Prototype (HATA Mirage)
   private hataBoss: Phaser.Physics.Arcade.Sprite | null = null;
@@ -57,10 +61,11 @@ export class GremlinWoodsScene extends Phaser.Scene {
     this.bossTriggered = false;
     this.bossDefeated = false;
     this.bossHp = 260;
-    this.checkpointX = 64;
-    this.checkpointY = 154;
+    this.hitstopActive = false;
+    this.checkpointX = 110;
+    this.checkpointY = 252;
 
-    // 1. World & Camera Bounds (4 screens wide: 1600 x 225)
+    // 1. World & Camera Bounds (640x360 crisp hi-bit resolution)
     this.physics.world.setBounds(0, 0, WORLD_WIDTH, LOGICAL_HEIGHT);
     this.cameras.main.setBounds(0, 0, WORLD_WIDTH, LOGICAL_HEIGHT);
 
@@ -78,19 +83,22 @@ export class GremlinWoodsScene extends Phaser.Scene {
       maxSize: 16,
     });
 
-    // 4. 16-bit Tile Ground & Floating Platforms
+    // 4. Hi-Bit Tile Ground & Floating Rune Platforms
     this.platforms = this.physics.add.staticGroup();
     this.buildLevelPlatforms();
 
-    // 5. Sanctuary Checkpoint Shrine midway (x = 780)
-    this.shrine = this.physics.add.staticSprite(780, FLOOR_Y, 'shrine-unlit');
-    this.shrine.setOrigin(0.5, 1).setScale(1.4).setDepth(5).refreshBody();
+    // 5. Sanctuary Checkpoint Shrine midway (x = 1140)
+    this.shrine = this.physics.add.staticSprite(1140, FLOOR_Y, 'shrine-unlit');
+    this.shrine.setOrigin(0.5, 1).setScale(1).setDepth(5).refreshBody();
 
-    // 6. Heroine & Princess Companion
+    // 6. Heroine, Contact Shadows & Princess Companion (1:1 uniform scale)
+    this.heroineShadow = this.add.ellipse(this.checkpointX, FLOOR_Y, 34, 8, 0x070912, 0.45).setDepth(7);
+    this.companionShadow = this.add.ellipse(this.checkpointX - 46, FLOOR_Y, 26, 7, 0x070912, 0.32).setDepth(7);
+
     this.heroine = new Heroine(this, this.checkpointX, this.checkpointY, this.projectiles);
     this.physics.add.collider(this.heroine, this.platforms);
 
-    this.companion = new PrincessCompanion(this, this.checkpointX - 24, this.checkpointY - 16, this.heroine);
+    this.companion = new PrincessCompanion(this, this.checkpointX - 46, this.checkpointY - 16, this.heroine);
 
     // Camera Follow (pixel rounded)
     this.cameras.main.startFollow(this.heroine, true, 0.14, 0.14);
@@ -206,12 +214,14 @@ export class GremlinWoodsScene extends Phaser.Scene {
 
     this.heroine.updateAnimation();
     this.companion.update(time, delta);
+    this.updateShadow(this.heroineShadow, this.heroine.x, this.heroine.y + 32, 36);
+    this.updateShadow(this.companionShadow, this.companion.x, this.companion.y + 28, 28);
 
     // Update Gremlin Imp Patrols
     this.updateEnemies();
 
     // Trigger & Update HATA Mirage Boss Prototype
-    if (!this.bossTriggered && !this.bossDefeated && this.heroine.x >= 1180) {
+    if (!this.bossTriggered && !this.bossDefeated && this.heroine.x >= 1820) {
       this.spawnHataMirageBoss();
     }
 
@@ -226,8 +236,17 @@ export class GremlinWoodsScene extends Phaser.Scene {
     }
   }
 
+  private updateShadow(shadow: Phaser.GameObjects.Ellipse | undefined, x: number, footY: number, baseW: number) {
+    if (!shadow || !shadow.active) return;
+    const heightAboveFloor = Math.max(0, FLOOR_Y - footY);
+    const ratio = Phaser.Math.Clamp(1 - heightAboveFloor / 180, 0.35, 1);
+    shadow.setPosition(x, FLOOR_Y + 1);
+    shadow.setDisplaySize(Math.round(baseW * ratio), Math.max(3, Math.round(8 * ratio)));
+    shadow.setAlpha(0.44 * ratio);
+  }
+
   private create16BitParallaxEnvironment() {
-    // 1. Night sky gradient base (fixed)
+    // 1. Deep night sky base (fixed)
     const sky = this.add.graphics();
     sky.fillGradientStyle(0x0c0f1d, 0x0c0f1d, 0x241638, 0x241638, 1);
     sky.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
@@ -235,150 +254,159 @@ export class GremlinWoodsScene extends Phaser.Scene {
     sky.setDepth(0);
 
     if (this.textures.exists('gremlin-woods-bg')) {
-      // High-craft 16-bit SNES parallax backdrop panels framed above the stone terrace
+      // Seamless hi-res parallax forest diorama framed above cobblestone parapet
       for (let i = 0; i < 3; i++) {
-        const bgPanel = this.add.image(i * LOGICAL_WIDTH + LOGICAL_WIDTH / 2, 96, 'gremlin-woods-bg');
-        bgPanel.setDisplaySize(LOGICAL_WIDTH, 196);
+        const bgPanel = this.add.image(i * LOGICAL_WIDTH + LOGICAL_WIDTH / 2, 152, 'gremlin-woods-bg');
+        bgPanel.setDisplaySize(LOGICAL_WIDTH, 310);
         bgPanel.setFlipX(i % 2 === 1);
-        bgPanel.setScrollFactor(0.45);
+        bgPanel.setScrollFactor(0.42);
         bgPanel.setDepth(1);
       }
 
-      // Soft twilight ground mist fade bridging forest floor into raised stone parapet
-      const mist = this.add.graphics();
-      mist.fillGradientStyle(0x101323, 0x101323, 0x101323, 0x101323, 0, 0, 0.62, 0.62);
-      mist.fillRect(0, 146, LOGICAL_WIDTH, 44);
-      mist.setScrollFactor(0);
-      mist.setDepth(2);
+      // Atmospheric indigo haze separating background trees from bright foreground characters
+      const veil = this.add.graphics();
+      veil.fillGradientStyle(0x101323, 0x101323, 0x15112a, 0x15112a, 0.22, 0.22, 0.56, 0.56);
+      veil.fillRect(0, 0, LOGICAL_WIDTH, FLOOR_Y + 8);
+      veil.setScrollFactor(0);
+      veil.setDepth(2);
     } else {
-      // Procedural parallax fallback if asset file is absent
       const stars = this.add.graphics();
       stars.setScrollFactor(0.03);
       stars.setDepth(1);
-      for (let i = 0; i < 45; i++) {
-        const sx = (i * 47 + 13) % WORLD_WIDTH;
-        const sy = (i * 29 + 7) % 105;
-        stars.fillStyle(i % 3 === 0 ? 0xff79b7 : i % 2 === 0 ? 0xe9c77b : 0xfff4eb, 0.8);
-        stars.fillRect(sx, sy, 1, 1);
+      for (let i = 0; i < 65; i++) {
+        const sx = (i * 53 + 17) % WORLD_WIDTH;
+        const sy = (i * 31 + 9) % 180;
+        stars.fillStyle(i % 3 === 0 ? 0xff79b7 : i % 2 === 0 ? 0xe9c77b : 0xfff4eb, 0.85);
+        stars.fillRect(sx, sy, 2, 2);
       }
 
-      const moon = this.add.image(310, 42, 'pixel-moon');
+      const moon = this.add.image(490, 68, 'pixel-moon').setScale(1.4);
       moon.setScrollFactor(0.06);
       moon.setDepth(1);
 
-      for (let x = 20; x < WORLD_WIDTH; x += 68) {
-        const tree = this.add.image(x, 146, 'pixel-tree-far').setScale(1.15);
+      for (let x = 30; x < WORLD_WIDTH; x += 96) {
+        const tree = this.add.image(x, 224, 'pixel-tree-far').setScale(1.4);
         tree.setScrollFactor(0.28);
         tree.setDepth(2);
       }
-
-      for (let x = 54; x < WORLD_WIDTH; x += 98) {
-        const midTree = this.add.image(x, 136, 'pixel-tree-mid').setScale(1.15);
+      for (let x = 76; x < WORLD_WIDTH; x += 136) {
+        const midTree = this.add.image(x, 208, 'pixel-tree-mid').setScale(1.4);
         midTree.setScrollFactor(0.55);
         midTree.setDepth(3);
       }
     }
 
-    // Foreground glowing wrought-iron forest lanterns along cobblestone promenade
-    const lanternPositions = [110, 350, 620, 930, 1210, 1510];
+    // Wrought-iron forest lanterns + additive radial golden light blooms
+    const lanternPositions = [180, 540, 920, 1400, 1820, 2240];
     for (const lx of lanternPositions) {
-      const glow = this.add.circle(lx, FLOOR_Y - 22, 24, 0xe9c77b, 0.16);
-      glow.setDepth(3);
+      const bloom = this.add.image(lx, FLOOR_Y - 52, 'light-bloom');
+      bloom.setTint(0xe9c77b).setAlpha(0.26).setScale(1.1).setDepth(3);
+      if (this.game.renderer.type === Phaser.WEBGL) {
+        bloom.setBlendMode(Phaser.BlendModes.ADD);
+      }
       const lamp = this.add.image(lx, FLOOR_Y, 'forest-lantern');
-      lamp.setOrigin(0.5, 1).setScale(1.25).setDepth(4);
+      lamp.setOrigin(0.5, 1).setScale(1).setDepth(4);
       this.tweens.add({
-        targets: glow,
-        alpha: 0.26,
-        scale: 1.18,
-        duration: 1100,
+        targets: bloom,
+        alpha: 0.36,
+        scale: 1.24,
+        duration: 1200,
         yoyo: true,
         repeat: -1,
       });
     }
 
-    // Floating firefly pixel particles if enabled
+    // Foreground parallax twilight fern silhouettes (depth 17, 1.22x camera scroll)
+    for (let x = 80; x < WORLD_WIDTH + 300; x += 360) {
+      const frond = this.add.image(x, LOGICAL_HEIGHT, 'fg-foliage');
+      frond.setOrigin(0.5, 1).setAlpha(0.75).setScrollFactor(1.22).setDepth(17);
+    }
+
+    // Floating twilight fireflies
     const settings = useSettingsStore.getState().settings;
     if (settings.display.particlesEnabled && !settings.accessibility.reduceMotion) {
       this.add.particles(0, 0, 'sparkle-pixel', {
         x: { min: 0, max: WORLD_WIDTH },
-        y: { min: 48, max: FLOOR_Y - 12 },
-        lifespan: 3200,
-        speedY: { min: -10, max: -22 },
-        speedX: { min: -6, max: 6 },
-        scale: { start: 1.2, end: 0 },
+        y: { min: 64, max: FLOOR_Y - 18 },
+        lifespan: 3400,
+        speedY: { min: -12, max: -28 },
+        speedX: { min: -8, max: 8 },
+        scale: { start: 1, end: 0 },
         alpha: { start: 0.85, end: 0 },
         tint: [0xff79b7, 0xe9c77b, 0x8b5cf6],
-        frequency: 140,
+        frequency: 120,
         quantity: 1,
       }).setDepth(4);
     }
   }
 
   private buildLevelPlatforms() {
-    // Solid continuous mossy stone terrace floor (top edge at FLOOR_Y = 184, 3 tiers deep to bottom edge)
-    for (let x = 8; x < WORLD_WIDTH; x += 16) {
-      this.platforms.create(x, FLOOR_Y + 8, 'ground-tile').setDepth(6).refreshBody();
-      this.add.image(x, FLOOR_Y + 24, 'ground-tile').setTint(0xc8bed8).setDepth(6);
-      this.add.image(x, FLOOR_Y + 40, 'ground-tile').setTint(0x9a8fb2).setDepth(6);
+    // 32x32 beveled cobblestone floor tiles (top edge at FLOOR_Y = 296) + deep masonry parapet
+    let tileIdx = 0;
+    for (let x = 16; x < WORLD_WIDTH; x += 32) {
+      const texKey = tileIdx % 2 === 0 ? 'ground-tile' : 'ground-tile-alt';
+      this.platforms.create(x, FLOOR_Y + 16, texKey).setDepth(6).refreshBody();
+      this.add.image(x, FLOOR_Y + 48, 'ground-tile-deep').setDepth(6);
+      tileIdx++;
     }
 
-    // Floating ancient rune bridge ledges sized cleanly above FLOOR_Y
+    // Suspended ancient Gothic rune bridge ledges (32x24, reachable jumps: 296 -> 224 -> 156)
     const bridgeRuns = [
-      { startX: 150, count: 4, y: 142 },
-      { startX: 270, count: 4, y: 106 },
-      { startX: 430, count: 4, y: 142 },
-      { startX: 560, count: 4, y: 106 },
-      { startX: 840, count: 4, y: 142 },
-      { startX: 1030, count: 4, y: 106 },
-      { startX: 1250, count: 4, y: 142 },
-      { startX: 1450, count: 4, y: 142 },
+      { startX: 220, count: 4, y: 226 },
+      { startX: 410, count: 4, y: 158 },
+      { startX: 660, count: 4, y: 226 },
+      { startX: 860, count: 4, y: 158 },
+      { startX: 1280, count: 4, y: 226 },
+      { startX: 1540, count: 4, y: 158 },
+      { startX: 1900, count: 4, y: 226 },
+      { startX: 2180, count: 4, y: 226 },
     ];
 
     for (const run of bridgeRuns) {
       for (let i = 0; i < run.count; i++) {
-        const tile = this.platforms.create(run.startX + i * 20, run.y, 'platform-tile') as Phaser.Physics.Arcade.Sprite;
-        tile.setScale(1.25).setDepth(6).refreshBody();
+        const tile = this.platforms.create(run.startX + i * 32, run.y, 'platform-tile') as Phaser.Physics.Arcade.Sprite;
+        tile.setDepth(6).refreshBody();
       }
     }
   }
 
   private spawnCollectibles() {
     const shardCoords = [
-      [170, 122],
-      [192, 122],
-      [290, 86],
-      [312, 86],
-      [580, 86],
-      [602, 86],
-      [860, 122],
-      [1050, 86],
+      [252, 196],
+      [284, 196],
+      [442, 128],
+      [474, 128],
+      [892, 128],
+      [924, 128],
+      [1312, 196],
+      [1572, 128],
     ];
     for (const [x, y] of shardCoords) {
       const shard = this.collectibles.create(x, y, 'star-shard') as Phaser.Physics.Arcade.Sprite;
       shard.setData('kind', 'shard');
-      shard.setScale(1.35).setDepth(7);
-      this.applySubtleGlow(shard, 0xe9c77b, 1.4);
+      shard.setScale(1).setDepth(7);
+      this.applySubtleGlow(shard, 0xe9c77b, 1.8);
       this.tweens.add({
         targets: shard,
-        y: y - 4,
-        duration: 800,
+        y: y - 5,
+        duration: 820,
         yoyo: true,
         repeat: -1,
       });
     }
 
     const heartCoords = [
-      [455, 122],
-      [1075, 86],
+      [708, 196],
+      [1604, 128],
     ];
     for (const [x, y] of heartCoords) {
       const heart = this.collectibles.create(x, y, 'heart-pickup') as Phaser.Physics.Arcade.Sprite;
       heart.setData('kind', 'heart');
-      heart.setScale(1.35).setDepth(7);
-      this.applySubtleGlow(heart, 0xff79b7, 1.4);
+      heart.setScale(1).setDepth(7);
+      this.applySubtleGlow(heart, 0xff79b7, 1.8);
       this.tweens.add({
         targets: heart,
-        y: y - 4,
+        y: y - 5,
         duration: 900,
         yoyo: true,
         repeat: -1,
@@ -388,28 +416,30 @@ export class GremlinWoodsScene extends Phaser.Scene {
 
   private spawnGremlinImps() {
     const imps: Array<{ x: number; y: number; minX: number; maxX: number }> = [
-      { x: 260, y: 162, minX: 190, maxX: 330 },
-      { x: 480, y: 162, minX: 400, maxX: 560 },
-      { x: 660, y: 162, minX: 590, maxX: 720 },
-      { x: 960, y: 162, minX: 860, maxX: 1120 },
+      { x: 390, y: 266, minX: 290, maxX: 490 },
+      { x: 740, y: 266, minX: 620, maxX: 860 },
+      { x: 1000, y: 266, minX: 910, maxX: 1090 },
+      { x: 1480, y: 266, minX: 1330, maxX: 1700 },
     ];
 
     for (const cfg of imps) {
       const imp = this.enemies.create(cfg.x, cfg.y, 'gremlin-imp-sheet', 0) as Phaser.Physics.Arcade.Sprite;
-      imp.setScale(1.65);
+      imp.setScale(1);
       imp.setDepth(8);
       imp.setCollideWorldBounds(true);
       const body = imp.body as Phaser.Physics.Arcade.Body;
-      body.setSize(12, 14);
-      body.setOffset(2, 2);
+      body.setSize(28, 32);
+      body.setOffset(10, 14);
       imp.play('gremlin-imp-walk');
+      const shadow = this.add.ellipse(cfg.x, FLOOR_Y + 1, 26, 6, 0x070912, 0.4).setDepth(7);
       const data: EnemyData = {
         hp: 60,
         maxHp: 60,
         minX: cfg.minX,
         maxX: cfg.maxX,
-        speed: 44,
+        speed: 62,
         dir: 1,
+        shadow,
       };
       imp.setData('enemyData', data);
     }
@@ -427,6 +457,7 @@ export class GremlinWoodsScene extends Phaser.Scene {
 
       imp.setVelocityX(data.speed * data.dir);
       imp.setFlipX(data.dir < 0);
+      this.updateShadow(data.shadow, imp.x, imp.y + 22, 26);
       return true;
     });
   }
@@ -436,15 +467,15 @@ export class GremlinWoodsScene extends Phaser.Scene {
     audioService.playMusic('boss');
     useGameStore.getState().setObjectiveText('Defeat HATA’s Mirage in the Clearing!');
 
-    const boss = this.enemies.create(1440, 124, 'hata-boss-sheet', 0) as Phaser.Physics.Arcade.Sprite;
-    boss.setScale(1.85);
+    const boss = this.enemies.create(2160, 195, 'hata-boss-sheet', 0) as Phaser.Physics.Arcade.Sprite;
+    boss.setScale(1);
     boss.setDepth(9);
     const body = boss.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);
-    body.setSize(20, 24);
-    body.setOffset(4, 2);
+    body.setSize(52, 68);
+    body.setOffset(22, 14);
     boss.play('hata-boss-hover');
-    this.applySubtleGlow(boss, 0x34d399, 2.4);
+    this.applySubtleGlow(boss, 0x34d399, 2.6);
     this.hataBoss = boss;
 
     useGameStore.getState().updateBoss({
@@ -456,34 +487,34 @@ export class GremlinWoodsScene extends Phaser.Scene {
       active: true,
     });
 
-    this.spawnFloatingText(1360, 82, 'HATA MIRAGE APPEARS!', '#34D399');
+    this.spawnFloatingText(2060, 128, 'HATA MIRAGE APPEARS!', '#34D399');
   }
 
   private updateHataBoss(time: number) {
     if (!this.hataBoss || !this.hataBoss.active) return;
 
     // Hover weave
-    this.hataBoss.y = 122 + Math.sin(time * 0.003) * 20;
-    this.hataBoss.x = 1420 + Math.cos(time * 0.0018) * 58;
+    this.hataBoss.y = 190 + Math.sin(time * 0.003) * 32;
+    this.hataBoss.x = 2160 + Math.cos(time * 0.0018) * 86;
     this.hataBoss.setFlipX(this.heroine.x < this.hataBoss.x);
 
     // Fire emerald curse orbs every 1.6s
     if (time > this.lastBossShot + 1600) {
       this.lastBossShot = time;
-      const orb = this.enemyOrbs.get(this.hataBoss.x - 14, this.hataBoss.y, 'gremlin-orb') as Phaser.Physics.Arcade.Sprite | null;
+      const orb = this.enemyOrbs.get(this.hataBoss.x - 18, this.hataBoss.y, 'gremlin-orb') as Phaser.Physics.Arcade.Sprite | null;
       if (orb) {
         orb.setActive(true);
         orb.setVisible(true);
-        orb.setScale(1.4);
+        orb.setScale(1);
         orb.setDepth(10);
-        this.applySubtleGlow(orb, 0x34d399, 1.5);
+        this.applySubtleGlow(orb, 0x34d399, 1.8);
         const body = orb.body as Phaser.Physics.Arcade.Body;
         if (body) {
           body.enable = true;
           body.setAllowGravity(false);
         }
         const angle = Phaser.Math.Angle.Between(this.hataBoss.x, this.hataBoss.y, this.heroine.x, this.heroine.y);
-        orb.setVelocity(Math.cos(angle) * 145, Math.sin(angle) * 145);
+        orb.setVelocity(Math.cos(angle) * 215, Math.sin(angle) * 215);
 
         this.time.delayedCall(3000, () => {
           if (orb.active) {
@@ -537,7 +568,18 @@ export class GremlinWoodsScene extends Phaser.Scene {
       this.cameras.main.shake(90, 0.008);
     }
 
-    // Flash hit
+    // Crisp 32ms combat hitstop + white hit flash
+    if (!this.hitstopActive) {
+      this.hitstopActive = true;
+      this.physics.pause();
+      window.setTimeout(() => {
+        this.hitstopActive = false;
+        if (!this.scene?.isPaused() && !useGameStore.getState().isPaused && this.physics?.world) {
+          this.physics.resume();
+        }
+      }, 32);
+    }
+
     target.setTint(0xffffff);
     this.time.delayedCall(90, () => {
       if (target.active) target.clearTint();
@@ -571,9 +613,12 @@ export class GremlinWoodsScene extends Phaser.Scene {
     const data = target.getData('enemyData') as EnemyData | undefined;
     if (data) {
       data.hp -= damage;
+      const knockDir = target.x >= this.heroine.x ? 1 : -1;
+      target.setVelocityX(knockDir * 95);
       if (data.hp <= 0) {
         this.spawnPixelBurst(target.x, target.y, 0x34d399);
         useGameStore.getState().addShards(2);
+        data.shadow?.destroy();
         target.destroy();
       }
     }
@@ -632,9 +677,13 @@ export class GremlinWoodsScene extends Phaser.Scene {
     if (this.shrineActivated) return;
     this.shrineActivated = true;
     this.shrine.setTexture('shrine-lit');
-    this.applySubtleGlow(this.shrine, 0xe9c77b, 1.8);
+    this.applySubtleGlow(this.shrine, 0xe9c77b, 2.2);
+    const bloom = this.add.image(this.shrine.x, this.shrine.y - 46, 'light-bloom');
+    bloom.setTint(0xff79b7).setAlpha(0.32).setScale(1.2).setDepth(4);
+    if (this.game.renderer.type === Phaser.WEBGL) bloom.setBlendMode(Phaser.BlendModes.ADD);
+
     this.checkpointX = this.shrine.x;
-    this.checkpointY = this.shrine.y - 30;
+    this.checkpointY = this.shrine.y - 42;
 
     audioService.playSound('checkpoint-activate');
     useGameStore.getState().healHeroine(50);
@@ -648,17 +697,17 @@ export class GremlinWoodsScene extends Phaser.Scene {
       activated: true,
     });
 
-    this.spawnFloatingText(this.shrine.x, this.shrine.y - 44, 'SHRINE SAVED!', '#E9C77B');
+    this.spawnFloatingText(this.shrine.x, this.shrine.y - 84, 'SHRINE SAVED!', '#E9C77B');
   }
 
   private spawnFloatingText(x: number, y: number, label: string, color: string) {
     const text = this.add
       .text(Math.round(x), Math.round(y), label, {
         fontFamily: '"Press Start 2P", monospace',
-        fontSize: '7px',
+        fontSize: '10px',
         color,
         stroke: '#101323',
-        strokeThickness: 2,
+        strokeThickness: 3,
       })
       .setOrigin(0.5)
       .setDepth(20);

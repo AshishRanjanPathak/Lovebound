@@ -122,20 +122,20 @@ export const ASSET_MANIFEST: AssetManifestItem[] = [
     category: 'character-heroine',
     path: '/assets/characters/heroine/normal/heroine-spritesheet.png',
     purpose: 'Heroine 2D gameplay sprite atlas for idle, run, jump, and staff attacks',
-    expectedDimensions: { width: 1024, height: 512 },
-    frameMetadata: { frameWidth: 64, frameHeight: 64, startFrame: 0, endFrame: 32 },
+    expectedDimensions: { width: 792, height: 72 },
+    frameMetadata: { frameWidth: 72, frameHeight: 72, startFrame: 0, endFrame: 10 },
     status: 'pending',
-    fallbackDescription: 'Procedural vector heroine with animated flowing dress and staff'
+    fallbackDescription: 'Hi-bit pixel anime heroine with animated hair, ribbon tunic, and heart staff'
   },
   {
     id: 'princess-spritesheet',
     category: 'character-princess',
     path: '/assets/characters/princess/follow/princess-spritesheet.png',
     purpose: 'Princess companion follow, float, and support ability animations',
-    expectedDimensions: { width: 512, height: 256 },
-    frameMetadata: { frameWidth: 48, frameHeight: 48, startFrame: 0, endFrame: 16 },
+    expectedDimensions: { width: 256, height: 64 },
+    frameMetadata: { frameWidth: 64, frameHeight: 64, startFrame: 0, endFrame: 3 },
     status: 'pending',
-    fallbackDescription: 'Procedural vector floating princess with hovering particle tail'
+    fallbackDescription: 'Animated 16-bit SNES princess companion in pink-cream gown with golden crown'
   },
 
   // --- Environments & Territories ---

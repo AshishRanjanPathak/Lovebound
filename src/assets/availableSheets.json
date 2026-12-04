@@ -1,0 +1,8 @@
+{
+  "princess-sheet": {
+    "path": "/assets/characters/princess/follow/princess-spritesheet.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "endFrame": 3
+  }
+}
