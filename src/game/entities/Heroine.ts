@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 
 export class Heroine extends Phaser.Physics.Arcade.Sprite {
-  private moveSpeed = 135;
+  private moveSpeed = 138;
   private jumpPower = -275;
   private isDodging = false;
   private isAttacking = false;
@@ -9,6 +9,7 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
   private isInvulnerable = false;
   private lastFired = 0;
   private projectiles: Phaser.Physics.Arcade.Group;
+  private auraFx: Phaser.FX.Glow | null = null;
 
   constructor(scene: Phaser.Scene, x: number, y: number, projectiles: Phaser.Physics.Arcade.Group) {
     super(scene, x, y, 'heroine-normal-sheet', 0);
@@ -17,10 +18,11 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
 
     this.projectiles = projectiles;
 
+    this.setScale(1.65);
     this.setCollideWorldBounds(true);
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setSize(12, 20);
-    body.setOffset(6, 4);
+    body.setOffset(6, 3);
     this.setDepth(10);
     this.play('heroine-normal-idle');
   }
@@ -56,8 +58,8 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
     this.isDodging = true;
     this.isInvulnerable = true;
     const direction = this.flipX ? -1 : 1;
-    this.setVelocityX(direction * 260);
-    this.setAlpha(0.65);
+    this.setVelocityX(direction * 255);
+    this.setAlpha(0.68);
 
     // 16-bit dash afterimage ghost
     const ghost = this.scene.add.sprite(
@@ -66,6 +68,7 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
       this.isDominance ? 'heroine-enraged-sheet' : 'heroine-normal-sheet',
       7
     );
+    ghost.setScale(this.scaleX);
     ghost.setFlipX(this.flipX);
     ghost.setAlpha(0.45);
     ghost.setTint(this.isDominance ? 0x8b5cf6 : 0xff79b7);
@@ -94,21 +97,25 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
     this.triggerAttackAnim();
 
     const texture = this.isDominance ? 'magic-bolt-violet' : 'magic-bolt-pink';
-    const spawnX = this.x + (this.flipX ? -12 : 12);
-    const bolt = this.projectiles.get(spawnX, this.y - 2, texture) as Phaser.Physics.Arcade.Sprite | null;
+    const spawnX = this.x + (this.flipX ? -18 : 18);
+    const bolt = this.projectiles.get(spawnX, this.y - 3, texture) as Phaser.Physics.Arcade.Sprite | null;
 
     if (bolt) {
       bolt.setActive(true);
       bolt.setVisible(true);
       bolt.setTexture(texture);
+      bolt.setScale(1.35);
       bolt.setDepth(11);
+      if (this.scene.game.renderer.type === Phaser.WEBGL && bolt.preFX && bolt.preFX.list.length === 0) {
+        bolt.preFX.addGlow(this.isDominance ? 0x8b5cf6 : 0xff79b7, 2, 0, false, 0.25, 8);
+      }
       const body = bolt.body as Phaser.Physics.Arcade.Body;
       if (body) {
         body.enable = true;
         body.setAllowGravity(false);
         body.setSize(10, 10);
       }
-      const speed = this.isDominance ? 320 : 250;
+      const speed = this.isDominance ? 300 : 235;
       bolt.setVelocityX(this.flipX ? -speed : speed);
       bolt.setVelocityY(0);
 
@@ -130,20 +137,20 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
     this.triggerAttackAnim();
 
     const dir = this.flipX ? -1 : 1;
-    const hitX = this.x + dir * 16;
+    const hitX = this.x + dir * 22;
     const hitY = this.y - 4;
 
     // 16-bit crisp pixel crescent slash
     const slash = this.scene.add.graphics();
     slash.setDepth(12);
-    slash.fillStyle(this.isDominance ? 0x8b5cf6 : 0xff79b7, 0.9);
-    slash.fillRect(hitX - 4, hitY - 8, 8, 16);
+    slash.fillStyle(this.isDominance ? 0x8b5cf6 : 0xff79b7, 0.92);
+    slash.fillRect(hitX - 6, hitY - 12, 12, 24);
     slash.fillStyle(0xfff4eb, 1);
-    slash.fillRect(hitX + (dir * 2) - 2, hitY - 6, 3, 12);
+    slash.fillRect(hitX + (dir * 3) - 2, hitY - 9, 4, 18);
 
-    this.scene.time.delayedCall(110, () => slash.destroy());
+    this.scene.time.delayedCall(120, () => slash.destroy());
 
-    return new Phaser.Geom.Rectangle(hitX - 10, hitY - 12, 20, 24);
+    return new Phaser.Geom.Rectangle(hitX - 15, hitY - 16, 30, 32);
   }
 
   private triggerAttackAnim() {
@@ -197,8 +204,18 @@ export class Heroine extends Phaser.Physics.Arcade.Sprite {
   public setDominanceMode(active: boolean) {
     this.isDominance = active;
     this.setTexture(active ? 'heroine-enraged-sheet' : 'heroine-normal-sheet', 0);
-    this.moveSpeed = active ? 175 : 135;
-    this.jumpPower = active ? -300 : -275;
+    this.setScale(active ? 1.8 : 1.65);
+    this.moveSpeed = active ? 175 : 138;
+
+    if (this.scene.game.renderer.type === Phaser.WEBGL && this.preFX) {
+      if (this.auraFx) {
+        this.preFX.remove(this.auraFx);
+        this.auraFx = null;
+      }
+      if (active) {
+        this.auraFx = this.preFX.addGlow(0x8b5cf6, 3, 0, false, 0.2, 10);
+      }
+    }
   }
 
   public isDominanceActive(): boolean {

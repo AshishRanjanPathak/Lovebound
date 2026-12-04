@@ -52,11 +52,11 @@ export const App: React.FC = () => {
         {view === 'main-menu' && <MainMenu />}
         {view === 'gameplay' && <PhaserGame />}
 
-        {/* Floating Bottom Keybindings & CRT Toggle Pill (Desktop) */}
+        {/* Floating Bottom Keybindings & CRT Toggle Pill (Desktop only) */}
         {view !== 'splash' && (
           <footer
             aria-label="Game Controls"
-            className="hidden md:flex items-center gap-3 px-4 py-1.5 keybindings-bar fixed bottom-3 left-1/2 -translate-x-1/2 z-[55] whitespace-nowrap"
+            className="hidden lg:flex items-center gap-3 px-4 py-1.5 keybindings-bar fixed bottom-3 left-1/2 -translate-x-1/2 z-[55] whitespace-nowrap"
           >
             <div className="flex items-center gap-1.5">
               <span className="key-badge">&#9664; &#9654;</span>

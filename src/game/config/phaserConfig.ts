@@ -2,8 +2,8 @@ import Phaser from 'phaser';
 import { BootScene } from '../scenes/BootScene';
 import { GremlinWoodsScene } from '../scenes/GremlinWoodsScene';
 
-export const LOGICAL_WIDTH = 480;
-export const LOGICAL_HEIGHT = 270;
+export const LOGICAL_WIDTH = 400;
+export const LOGICAL_HEIGHT = 225;
 
 export const createPhaserConfig = (parent: HTMLElement): Phaser.Types.Core.GameConfig => {
   return {
@@ -21,7 +21,7 @@ export const createPhaserConfig = (parent: HTMLElement): Phaser.Types.Core.GameC
     physics: {
       default: 'arcade',
       arcade: {
-        gravity: { x: 0, y: 680 },
+        gravity: { x: 0, y: 660 },
         debug: false,
       },
     },

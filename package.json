@@ -10,8 +10,13 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/press-start-2p": "^5.3.0",
+    "@fontsource/silkscreen": "^5.3.0",
+    "@types/canvas-confetti": "^1.9.0",
+    "canvas-confetti": "^1.9.4",
     "idb": "^8.0.2",
     "lucide-react": "^0.468.0",
+    "nipplejs": "^1.0.4",
     "phaser": "^3.88.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import confetti from 'canvas-confetti';
 import { FantasyButton } from '../common/FantasyButton';
 import { useUIStore } from '../../stores/useUIStore';
 import { useGameStore } from '../../stores/useGameStore';
+import { useSettingsStore } from '../../stores/useSettingsStore';
 import { Trophy, Sparkles, CheckCircle2, Award } from 'lucide-react';
 import { audioService } from '../../services/audioService';
 
@@ -18,6 +20,18 @@ export const MissionCompleteModal: React.FC<MissionCompleteModalProps> = ({
 }) => {
   const { currentTerritoryName, saveCurrentProgress, setPaused } = useGameStore();
   const { closeOverlay } = useUIStore();
+
+  useEffect(() => {
+    if (!isOpen || useSettingsStore.getState().settings.accessibility.reduceMotion) return;
+
+    const colors = ['#FF79B7', '#E9C77B', '#8B5CF6', '#FFF4EB'];
+    confetti({ particleCount: 55, spread: 68, origin: { y: 0.6 }, colors });
+    const timer = window.setTimeout(() => {
+      confetti({ particleCount: 35, angle: 60, spread: 55, origin: { x: 0.15, y: 0.65 }, colors });
+      confetti({ particleCount: 35, angle: 120, spread: 55, origin: { x: 0.85, y: 0.65 }, colors });
+    }, 260);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

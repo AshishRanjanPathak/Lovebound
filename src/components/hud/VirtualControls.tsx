@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import nipplejs from 'nipplejs';
 import { gameEventBus } from '../../events/gameEventBus';
 import { useGameStore } from '../../stores/useGameStore';
 import { useSettingsStore } from '../../stores/useSettingsStore';
@@ -8,8 +9,9 @@ import { Sparkles, Shield, Zap, ArrowUp, Sword } from 'lucide-react';
 export const VirtualControls: React.FC = () => {
   const { settings } = useSettingsStore();
   const { heroine, companion, consumeDominance } = useGameStore();
-  const [activeDirection, setActiveDirection] = useState<'left' | 'right' | null>(null);
   const [showTouchPad, setShowTouchPad] = useState(false);
+  const joystickZoneRef = useRef<HTMLDivElement>(null);
+  const lastDirRef = useRef<'left' | 'right' | 'stop'>('stop');
 
   useEffect(() => {
     const updateVisibility = () => {
@@ -21,33 +23,64 @@ export const VirtualControls: React.FC = () => {
     return () => window.removeEventListener('resize', updateVisibility);
   }, []);
 
+  useEffect(() => {
+    const zone = joystickZoneRef.current;
+    if (!showTouchPad || !settings.controls.touchControlsEnabled || !zone) {
+      return;
+    }
+
+    const manager = nipplejs.create({
+      zone,
+      mode: 'static',
+      position: { left: '54px', bottom: '50px' },
+      size: 82,
+      threshold: 0.14,
+      color: {
+        front: '#ff79b7',
+        back: 'rgba(16, 19, 35, 0.5)',
+      },
+      restOpacity: 0.65,
+      lockX: false,
+    });
+
+    const emitMove = (dir: 'left' | 'right' | 'stop') => {
+      if (lastDirRef.current !== dir) {
+        lastDirRef.current = dir;
+        gameEventBus.emit('UI:MOVE_INPUT', { direction: dir });
+      }
+    };
+
+    manager.on('move', (evt) => {
+      const vx = evt.data.vector?.x ?? 0;
+      if (Math.abs(vx) < 0.2) {
+        emitMove('stop');
+      } else {
+        emitMove(vx < 0 ? 'left' : 'right');
+      }
+    });
+
+    manager.on('end', () => {
+      emitMove('stop');
+    });
+
+    return () => {
+      emitMove('stop');
+      manager.destroy();
+    };
+  }, [showTouchPad, settings.controls.touchControlsEnabled]);
+
   if (!settings.controls.touchControlsEnabled || !showTouchPad) return null;
 
-  const handleMoveStart = (dir: 'left' | 'right') => {
-    setActiveDirection(dir);
-    gameEventBus.emit('UI:MOVE_INPUT', { direction: dir });
+  const triggerAction = (e: React.PointerEvent, action: () => void) => {
+    e.preventDefault();
+    e.stopPropagation();
+    action();
   };
 
-  const handleMoveEnd = () => {
-    setActiveDirection(null);
-    gameEventBus.emit('UI:MOVE_INPUT', { direction: 'stop' });
-  };
-
-  const handleJump = () => {
-    gameEventBus.emit('UI:JUMP_INPUT', undefined);
-  };
-
-  const handleAttackBasic = () => {
-    gameEventBus.emit('UI:ATTACK_BASIC_INPUT', undefined);
-  };
-
-  const handleAttackStaff = () => {
-    gameEventBus.emit('UI:ATTACK_STAFF_INPUT', undefined);
-  };
-
-  const handleDodge = () => {
-    gameEventBus.emit('UI:DODGE_INPUT', undefined);
-  };
+  const handleJump = () => gameEventBus.emit('UI:JUMP_INPUT', undefined);
+  const handleAttackBasic = () => gameEventBus.emit('UI:ATTACK_BASIC_INPUT', undefined);
+  const handleAttackStaff = () => gameEventBus.emit('UI:ATTACK_STAFF_INPUT', undefined);
+  const handleDodge = () => gameEventBus.emit('UI:DODGE_INPUT', undefined);
 
   const handleCompanion = () => {
     if (companion.abilityReady) {
@@ -64,103 +97,89 @@ export const VirtualControls: React.FC = () => {
   };
 
   return (
-    <div className="absolute inset-0 pointer-events-none z-20 flex justify-between items-end p-3 sm:p-6 select-none">
-      {/* Left: 16-Bit Retro Cross D-Pad */}
-      <div className="pointer-events-auto flex items-center gap-2">
-        <button
-          onTouchStart={(e) => { e.preventDefault(); handleMoveStart('left'); }}
-          onTouchEnd={handleMoveEnd}
-          onMouseDown={() => handleMoveStart('left')}
-          onMouseUp={handleMoveEnd}
-          onMouseLeave={handleMoveEnd}
-          className={`w-12 h-12 sm:w-14 sm:h-14 border-2 font-pixel-display text-sm flex items-center justify-center shadow-[3px_3px_0_#101323] active:translate-y-[2px] ${
-            activeDirection === 'left'
-              ? 'bg-love-pink text-love-midnight border-love-cream'
-              : 'bg-love-midnight/85 text-love-cream border-love-pink/70'
-          }`}
-          aria-label="Move Left"
-        >
-          &larr;
-        </button>
+    <div className="absolute inset-0 pointer-events-none z-20 flex justify-between items-end p-2 sm:p-4 select-none touch-none">
+      {/* Left: Semi-transparent NippleJS Analog Joystick */}
+      <div
+        ref={joystickZoneRef}
+        className="pointer-events-auto relative w-32 h-28 shrink-0"
+        aria-label="Movement Analog Stick"
+      />
 
-        <button
-          onTouchStart={(e) => { e.preventDefault(); handleMoveStart('right'); }}
-          onTouchEnd={handleMoveEnd}
-          onMouseDown={() => handleMoveStart('right')}
-          onMouseUp={handleMoveEnd}
-          onMouseLeave={handleMoveEnd}
-          className={`w-12 h-12 sm:w-14 sm:h-14 border-2 font-pixel-display text-sm flex items-center justify-center shadow-[3px_3px_0_#101323] active:translate-y-[2px] ${
-            activeDirection === 'right'
-              ? 'bg-love-pink text-love-midnight border-love-cream'
-              : 'bg-love-midnight/85 text-love-cream border-love-pink/70'
-          }`}
-          aria-label="Move Right"
-        >
-          &rarr;
-        </button>
-      </div>
-
-      {/* Right: SNES-Style Action Cluster */}
-      <div className="pointer-events-auto flex flex-col items-end gap-2">
-        <div className="flex items-center gap-2">
+      {/* Right: Compact Circular Translucent Arcade Action Cluster */}
+      <div className="pointer-events-auto flex flex-col items-end gap-1.5 pb-1 pr-1">
+        {/* Utility Row: Ultimate, Shield, Dash */}
+        <div className="flex items-center gap-1.5 pr-1">
           <button
-            onClick={handleDominance}
+            type="button"
+            onPointerDown={(e) => triggerAction(e, handleDominance)}
             disabled={heroine.dominanceMeter < 100}
-            className={`w-10 h-10 border-2 flex items-center justify-center shadow-[3px_3px_0_#101323] ${
+            className={`w-8 h-8 rounded-full border flex items-center justify-center backdrop-blur-[2px] transition-transform ${
               heroine.dominanceMeter >= 100
-                ? 'bg-love-deepViolet border-love-violet text-white animate-pulse active:translate-y-[2px]'
-                : 'bg-love-midnight/75 border-love-deepViolet/40 text-love-violet/40 cursor-not-allowed'
+                ? 'bg-love-deepViolet/85 border-love-violet text-white animate-pulse active:scale-90'
+                : 'bg-love-midnight/50 border-love-deepViolet/40 text-love-violet/40 cursor-not-allowed'
             }`}
             title="Q: Dominance Ultimate"
+            aria-label="Dominance Ultimate"
           >
-            <Zap className="w-4 h-4 fill-current" />
+            <Zap className="w-3.5 h-3.5 fill-current" />
           </button>
 
           <button
-            onClick={handleCompanion}
+            type="button"
+            onPointerDown={(e) => triggerAction(e, handleCompanion)}
             disabled={!companion.abilityReady}
-            className={`w-10 h-10 border-2 flex items-center justify-center shadow-[3px_3px_0_#101323] ${
+            className={`w-8 h-8 rounded-full border flex items-center justify-center backdrop-blur-[2px] transition-transform ${
               companion.abilityReady
-                ? 'bg-love-darkPurple border-love-gold text-love-gold active:translate-y-[2px]'
-                : 'bg-love-midnight/75 border-love-secondaryPurple/40 text-love-gold/40 cursor-not-allowed'
+                ? 'bg-love-darkPurple/80 border-love-gold/90 text-love-gold active:scale-90'
+                : 'bg-love-midnight/50 border-love-secondaryPurple/40 text-love-gold/35 cursor-not-allowed'
             }`}
             title="E: Princess Blessing"
+            aria-label="Princess Blessing"
           >
-            <Shield className="w-4 h-4" />
+            <Shield className="w-3.5 h-3.5" />
           </button>
-        </div>
 
-        <div className="flex items-center gap-2">
           <button
-            onClick={handleDodge}
-            className="w-11 h-11 bg-love-midnight/85 border-2 border-love-softPink text-love-softPink flex items-center justify-center text-[9px] font-pixel-display shadow-[3px_3px_0_#101323] active:translate-y-[2px]"
+            type="button"
+            onPointerDown={(e) => triggerAction(e, handleDodge)}
+            className="w-9 h-9 rounded-full bg-love-midnight/65 border border-love-softPink/80 text-love-softPink flex items-center justify-center font-pixel-display text-[6px] backdrop-blur-[2px] active:scale-90"
             title="Shift: Dodge"
+            aria-label="Dodge Dash"
           >
             DASH
           </button>
+        </div>
 
+        {/* Primary Action Row: Melee, Staff, Jump */}
+        <div className="flex items-end gap-2">
           <button
-            onClick={handleAttackBasic}
-            className="w-11 h-11 bg-love-midnight/85 border-2 border-love-cream text-love-cream flex items-center justify-center shadow-[3px_3px_0_#101323] active:translate-y-[2px]"
+            type="button"
+            onPointerDown={(e) => triggerAction(e, handleAttackBasic)}
+            className="w-10 h-10 rounded-full bg-love-midnight/65 border-2 border-love-cream/85 text-love-cream flex items-center justify-center backdrop-blur-[2px] active:scale-90"
             title="J: Melee Strike"
+            aria-label="Melee Strike"
           >
             <Sword className="w-4 h-4" />
           </button>
 
           <button
-            onClick={handleAttackStaff}
-            className="w-12 h-12 bg-love-darkPurple border-2 border-love-pink text-love-pink flex items-center justify-center shadow-[3px_3px_0_#101323] active:translate-y-[2px]"
+            type="button"
+            onPointerDown={(e) => triggerAction(e, handleAttackStaff)}
+            className="w-10 h-10 rounded-full bg-love-darkPurple/75 border-2 border-love-pink/90 text-love-pink flex items-center justify-center backdrop-blur-[2px] active:scale-90"
             title="K: Staff Magic"
+            aria-label="Staff Magic"
           >
-            <Sparkles className="w-5 h-5" />
+            <Sparkles className="w-4 h-4" />
           </button>
 
           <button
-            onClick={handleJump}
-            className="w-12 h-12 sm:w-14 sm:h-14 bg-love-pink border-2 border-love-cream text-love-midnight flex items-center justify-center shadow-[3px_3px_0_#101323] active:translate-y-[2px]"
+            type="button"
+            onPointerDown={(e) => triggerAction(e, handleJump)}
+            className="w-12 h-12 rounded-full bg-love-pink/80 border-2 border-love-cream text-love-midnight flex items-center justify-center shadow-[0_2px_10px_rgba(255,121,183,0.45)] backdrop-blur-[2px] active:scale-90"
             title="Space: Jump"
+            aria-label="Jump"
           >
-            <ArrowUp className="w-6 h-6 stroke-[3]" />
+            <ArrowUp className="w-5 h-5 stroke-[3]" />
           </button>
         </div>
       </div>
