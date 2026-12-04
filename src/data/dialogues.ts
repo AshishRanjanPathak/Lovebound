@@ -7,7 +7,7 @@ export const SAMPLE_INTRO_DIALOGUE: DialogueSequence = {
     {
       id: 'd1',
       speaker: 'heroine',
-      speakerName: 'Astraea',
+      speakerName: 'Rayvee',
       speakerTitle: 'Maiden of the Staff of Love',
       portraitAssetId: 'heroine-portrait-normal',
       text: 'Stay close to me, Moira. The mist here tastes of foul manipulation... Someone has disturbed the ancient seal.',
@@ -20,7 +20,7 @@ export const SAMPLE_INTRO_DIALOGUE: DialogueSequence = {
       speakerName: 'Princess Moira',
       speakerTitle: 'Beloved Star',
       portraitAssetId: 'princess-portrait',
-      text: 'I feel it too, Astraea. My heart stings when I gaze into the grove. But as long as my hand is in yours, I am not afraid.',
+      text: 'I feel it too, Rayvee. My heart stings when I gaze into the grove. But as long as my hand is in yours, I am not afraid.',
       expression: 'loving',
       voiceSfx: 'cute',
     },
@@ -37,7 +37,7 @@ export const SAMPLE_INTRO_DIALOGUE: DialogueSequence = {
     {
       id: 'd4',
       speaker: 'heroine',
-      speakerName: 'Astraea',
+      speakerName: 'Rayvee',
       speakerTitle: 'Maiden of the Staff of Love',
       portraitAssetId: 'heroine-portrait-normal',
       text: 'Never! Our bond cannot be severed by your petty shadows. Ready your staff, Moira — we light our own path!',
@@ -65,7 +65,7 @@ export const SAMPLE_BUNNY_DIALOGUE: DialogueSequence = {
     {
       id: 'b2',
       speaker: 'heroine',
-      speakerName: 'Astraea',
+      speakerName: 'Rayvee',
       speakerTitle: 'Maiden of the Staff of Love',
       portraitAssetId: 'heroine-portrait-normal',
       text: 'Your illusions are hollow, Bunny. True love doesn’t ask you to surrender who you are!',
@@ -93,7 +93,7 @@ export const SAMPLE_RISHI_DIALOGUE: DialogueSequence = {
     {
       id: 'r2',
       speaker: 'heroine',
-      speakerName: 'Astraea',
+      speakerName: 'Rayvee',
       speakerTitle: 'Maiden of the Staff of Love',
       portraitAssetId: 'heroine-portrait-normal',
       text: 'Then let my dominance magic shatter your stone into dust!',

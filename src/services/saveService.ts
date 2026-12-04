@@ -9,7 +9,7 @@ const DEFAULT_SLOTS: SaveSlotMetadata[] = [
   {
     slotId: 1,
     exists: false,
-    heroineName: 'Astraea',
+    heroineName: 'Rayvee',
     heroineLevel: 1,
     currentHp: 100,
     maxHp: 100,
@@ -27,7 +27,7 @@ const DEFAULT_SLOTS: SaveSlotMetadata[] = [
   {
     slotId: 2,
     exists: false,
-    heroineName: 'Astraea',
+    heroineName: 'Rayvee',
     heroineLevel: 1,
     currentHp: 100,
     maxHp: 100,
@@ -45,7 +45,7 @@ const DEFAULT_SLOTS: SaveSlotMetadata[] = [
   {
     slotId: 3,
     exists: false,
-    heroineName: 'Astraea',
+    heroineName: 'Rayvee',
     heroineLevel: 1,
     currentHp: 100,
     maxHp: 100,
@@ -170,7 +170,7 @@ class SaveService {
     const newSave: SaveData = {
       slotId,
       exists: true,
-      heroineName: 'Astraea',
+      heroineName: 'Rayvee',
       heroineLevel: 1,
       currentHp: 100,
       maxHp: 100,

@@ -129,7 +129,7 @@ export const MainMenu: React.FC = () => {
             </div>
           </div>
           <div className="hidden sm:flex flex-col leading-tight pr-1">
-            <span className="font-pixel-display text-[8px] text-love-gold tracking-wider">ASTRAEA &amp; MOIRA</span>
+            <span className="font-pixel-display text-[8px] text-love-gold tracking-wider">RAYVEE &amp; MOIRA</span>
             <span className="font-sans text-[10px] font-semibold text-love-softPink/90">Gremlin Woods Edition</span>
           </div>
         </div>

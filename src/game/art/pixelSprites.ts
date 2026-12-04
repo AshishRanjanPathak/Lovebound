@@ -163,7 +163,7 @@ function registerSingleTexture(
 }
 
 // ============================================================================
-// HI-BIT 72x72 HEROINE "ASTRAEA" (11 frames: idle x4, run x4, jump, attack, dodge)
+// HI-BIT 72x72 HEROINE "RAYVEE" (11 frames: idle x4, run x4, jump, attack, dodge)
 // ============================================================================
 
 interface HeroineColors {

@@ -168,7 +168,7 @@ export const MissingAssetPlaceholder: React.FC<MissingAssetPlaceholderProps> = (
               <PixelGridSvg grid={MENU_HEROINE_PIXEL_ART} />
             </div>
             <div className="mt-1 px-2.5 py-1 bg-love-midnight border-2 border-love-pink text-[10px] font-pixel-ui text-love-pink uppercase shadow-[3px_3px_0_#101323]">
-              ASTRAEA &bull; LOVE MAGE
+              RAYVEE &bull; LOVE MAGE
             </div>
           </div>
         );

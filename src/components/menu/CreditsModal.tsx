@@ -34,7 +34,7 @@ export const CreditsModal: React.FC<CreditsModalProps> = ({ isOpen, onClose }) =
             </div>
             <p className="font-pixel-ui text-xs text-love-cream font-bold">The LOVEBOUND Guild</p>
             <p className="text-[11px] text-love-softPink/80 mt-1">
-              Astraea and Princess Moira confronting HATA, BUNNY, and RISHI across three enchanted realms.
+              Rayvee and Princess Moira confronting HATA, BUNNY, and RISHI across three enchanted realms.
             </p>
           </div>
 

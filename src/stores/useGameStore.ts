@@ -55,7 +55,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   isPaused: false,
 
   heroine: {
-    name: 'Astraea',
+    name: 'Rayvee',
     title: 'Maiden of the Staff of Love',
     level: 1,
     hp: 100,

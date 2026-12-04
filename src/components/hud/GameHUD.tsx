@@ -43,7 +43,7 @@ export const GameHUD: React.FC = () => {
     >
       {/* Top Row: Compact Status Strip + Boss/Objective + Controls */}
       <div className="flex items-start justify-between w-full gap-1.5 sm:gap-2">
-        {/* Top-Left: Astraea Vitals + Moira Dominance Pill (side by side, ultra compact on mobile) */}
+        {/* Top-Left: Rayvee Vitals + Moira Dominance Pill (side by side, ultra compact on mobile) */}
         <div className="flex items-start gap-1.5 sm:gap-2 min-w-0">
           {/* Heroine Compact Card */}
           <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 bg-love-midnight/85 border-2 border-love-pink shadow-[2px_2px_0_#101323] sm:shadow-[4px_4px_0_#101323]">

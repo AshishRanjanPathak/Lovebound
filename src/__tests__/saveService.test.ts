@@ -17,7 +17,7 @@ describe('SaveService', () => {
   it('creates a new save game in slot 1 and checks existence', async () => {
     const newSave = await saveService.createNewGame(1);
     expect(newSave.slotId).toBe(1);
-    expect(newSave.heroineName).toBe('Astraea');
+    expect(newSave.heroineName).toBe('Rayvee');
     expect(newSave.heroineLevel).toBe(1);
     expect(newSave.territoryId).toBe('gremlin-woods');
 
