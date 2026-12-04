@@ -43,7 +43,7 @@ export const GameHUD: React.FC = () => {
     >
       {/* Top Row: Compact Status Strip + Boss/Objective + Controls */}
       <div className="flex items-start justify-between w-full gap-1.5 sm:gap-2">
-        {/* Top-Left: Astraea Vitals + Elinore Dominance Pill (side by side, ultra compact on mobile) */}
+        {/* Top-Left: Astraea Vitals + Moira Dominance Pill (side by side, ultra compact on mobile) */}
         <div className="flex items-start gap-1.5 sm:gap-2 min-w-0">
           {/* Heroine Compact Card */}
           <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 bg-love-midnight/85 border-2 border-love-pink shadow-[2px_2px_0_#101323] sm:shadow-[4px_4px_0_#101323]">
@@ -106,7 +106,7 @@ export const GameHUD: React.FC = () => {
             </div>
           </div>
 
-          {/* Elinore Companion & Dominance Meter moved cleanly to Top Bar */}
+          {/* Moira Companion & Dominance Meter moved cleanly to Top Bar */}
           <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 p-1 sm:p-1.5 bg-love-midnight/85 border-2 border-love-gold/85 shadow-[2px_2px_0_#101323] sm:shadow-[4px_4px_0_#101323]">
             <div className="relative w-7 h-7 sm:w-9 sm:h-9 border border-love-gold bg-love-darkPurple shrink-0">
               <MissingAssetPlaceholder

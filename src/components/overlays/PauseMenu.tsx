@@ -90,7 +90,7 @@ export const PauseMenu: React.FC = () => {
             <div className="flex items-center justify-between text-love-cream">
               <span className="flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-love-gold" />
-                <span>ELINORE</span>
+                <span>MOIRA</span>
               </span>
               <span className="font-pixel-display text-[10px] text-love-gold">
                 {companion.abilityReady ? 'READY' : 'WAIT'}

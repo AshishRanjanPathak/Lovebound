@@ -7,7 +7,7 @@ export const INITIAL_INVENTORY_ITEMS: InventoryItem[] = [
     category: 'weapon',
     rarity: 'rare',
     description: 'A magical heirloom staff imbued with pure empathetic love magic.',
-    lore: 'Forged in the heart of the Celestial Conservatory, it radiates warmth whenever Elinore is near.',
+    lore: 'Forged in the heart of the Celestial Conservatory, it radiates warmth whenever Moira is near.',
     quantity: 1,
     maxStack: 1,
     isEquipped: true,
@@ -48,7 +48,7 @@ export const INITIAL_INVENTORY_ITEMS: InventoryItem[] = [
   },
   {
     id: 'princess-ribbon',
-    name: 'Princess Elinore’s Silk Ribbon',
+    name: 'Princess Moira’s Silk Ribbon',
     category: 'collectible',
     rarity: 'rare',
     description: 'A delicate pink and gold ribbon scented with lavender.',

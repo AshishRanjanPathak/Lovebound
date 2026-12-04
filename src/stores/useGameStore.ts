@@ -72,7 +72,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
 
   companion: {
-    name: 'Princess Elinore',
+    name: 'Princess Moira',
     title: 'Beloved Star of the Kingdom',
     affinity: 85,
     abilityReady: true,

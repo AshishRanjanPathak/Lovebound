@@ -740,7 +740,7 @@ export class GremlinWoodsScene extends Phaser.Scene {
       audioService.playSound('companion-assist');
       this.companion.activateBlessing();
       store.updateCompanion({ abilityReady: false, abilityCooldown: 12, statusText: 'Starlight Shield Active!' });
-      this.spawnFloatingText(this.heroine.x, this.heroine.y - 18, 'ELINORE BLESSING!', '#E9C77B');
+      this.spawnFloatingText(this.heroine.x, this.heroine.y - 18, 'MOIRA BLESSING!', '#E9C77B');
 
       this.time.delayedCall(12000, () => {
         useGameStore.getState().updateCompanion({
